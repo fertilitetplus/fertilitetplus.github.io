@@ -59,6 +59,11 @@ const typ = (tidbok, id) => `https://patient.nu/portal/public/calendar/${tidbok}
    knapp per val. null = tjänsten finns inte på den kliniken. */
 const hart = (s) => s.replace(/(\d) (\d)/g, "$1\u00a0$2").replace(/ kr\b/g, "\u00a0kr");
 const val = (url, text = "") => ({ text: hart(text), url });
+/* Intralipid på helg bokas inte i kalendern: tiderna öppnas på förfrågan.
+   I stället för en bokningsknapp (som bara hade visat "Inga bokningsbara
+   tider") visas Sophies text med telefonnumret. Beslut 1–2 december. */
+const FORFRAGAN = "Helgtider för Intralipid öppnas på förfrågan. Ring oss på 010 190 36 90 under vardagar, så återkommer vi med en bekräftad tid.";
+const forfragan = (text) => ({ text: hart(text), url: null, forfragan: FORFRAGAN });
 export const BOKNING = {
   fert:    { sthlm: [val(typ(STHLM, 10292))], gbg: [val(typ(GBG, 10168))] },
   sperma:  { sthlm: [val(typ(STHLM, 10305), "Spermaprov, 2 200 kr"),
@@ -70,12 +75,12 @@ export const BOKNING = {
   utland:  { sthlm: [val(typ(STHLM, 10308))], gbg: [val(typ(GBG, 12376))] },
   nipt:    { sthlm: [val(typ(STHLM, 10293))], gbg: null },
   dropp:   { sthlm: [val(typ(STHLM, 10299), "Intralipid, 1 600 kr"),
-                     val(typ(STHLM, 10298), "Intralipid helg, 2 200 kr"),
+                     forfragan("Intralipid helg, 2 200 kr"),
                      val(typ(STHLM, 10304), "IVIG, 2 500 kr"),
                      val(typ(STHLM, 10319), "Multivitamin, 900 kr"),
                      val(typ(STHLM, 10317), "C-vitamin, 850 kr")],
              gbg:   [val(typ(GBG, 10149), "Intralipid, 1 600 kr"),
-                     val(typ(GBG, 10150), "Intralipid helg, 2 200 kr"),
+                     forfragan("Intralipid helg, 2 200 kr"),
                      val(typ(GBG, 10156), "IVIG, 2 500 kr"),
                      val(typ(GBG, 10171), "Multivitamin, 900 kr"),
                      val(typ(GBG, 10169), "C-vitamin, 850 kr")] },
@@ -121,7 +126,7 @@ const TJANSTER = [
     kort: "Antal, rörlighet och utseende. Uppföljning sker oftast samma dag eller dagen efter.",
     pris: "från 2 200 kr", tid: "30 min",
     ingar: {
-      sthlm: "Spermaprovsanalys 2 200 kr: bestämning av antal och koncentration, klassificering av rörlighet och bedömning av spermiernas utseende. Spermaprov + DNA-fragmentering 7 900 kr: fördjupat prov av spermiernas DNA-kvalitet, svar nästa dag.",
+      sthlm: "Spermaprovsanalys 2 200 kr: bestämning av antal och koncentration, klassificering av rörlighet och bedömning av spermiernas utseende. Spermaprov + DNA-fragmentering 7 900 kr: fördjupat prov av spermiernas DNA-kvalitet, svar nästa arbetsdag.",
       gbg: "Spermaprovsanalys 2 200 kr: bestämning av antal och koncentration, klassificering av rörlighet och bedömning av spermiernas utseende. Spermaprov + oxidativ stress 3 800 kr: utökad analys där även mätning av oxidativ stress ingår.",
     },
     regel: "Avhållsamhet inför provet är 2–5 dagar. Provet lämnas på kliniken, eller medhavt hemifrån – då behöver det vara hos oss senast en timme efter provtagning.",
@@ -316,6 +321,10 @@ function innehall() {
 #fp-boka .fpb-boka{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 24px;background:var(--kol);color:#fff!important;border-radius:12px;text-decoration:none;font-size:16px;font-weight:500}
 #fp-boka .fpb-ring{margin:-4px 0 0;text-align:center;font-size:14px;color:var(--text3)}
 #fp-boka .fpb-bokval{display:flex;flex-direction:column;gap:8px}
+#fp-boka .fpb-forfragan{padding:14px 16px;border:1px solid var(--kol);border-radius:12px;font-size:15px;line-height:1.5}
+#fp-boka .fpb-forfragan strong{display:block;font-weight:600;margin-bottom:4px}
+#fp-boka .fpb-forfragan p{margin:0!important;color:var(--text2)}
+#fp-boka .fpb-forfragan a{font-weight:600;white-space:nowrap}
 #fp-boka .fpb-knappnamn{margin:-2px 0 6px!important;font-size:13px!important;color:var(--text3)!important;text-align:center}
 #fp-boka .fpb-knappnamn strong{color:var(--kol)}
 #fp-boka .fpb-ring a{font-weight:600}
@@ -475,6 +484,7 @@ function innehall() {
     if(t.mer) h+='<p><a href="'+e(t.mer.href)+'">'+e(t.mer.text)+'</a></p>';
     h+='</div><div class="fpb-bokval">';
     v.forEach(function(o){
+      if(!o.url){ h+='<div class="fpb-forfragan"><strong>'+e(o.text)+'</strong><p>'+e(o.forfragan).replace(/010.190.36.90/,'<a href="tel:+46101903690">010\u00a0190\u00a036\u00a090</a>')+'</p></div>'; return; }
       h+='<a class="fpb-boka" href="'+e(o.url)+'" target="_blank" rel="noopener" data-bokning="'+e(id)+'">'+(en?'Välj tid i '+e(K.namn):e(o.text))+' '+utpil+'</a>';
     });
     h+='</div><p class="fpb-ring">Frågor? Ring <a href="tel:+46101903690">010 190 36 90</a></p>';
