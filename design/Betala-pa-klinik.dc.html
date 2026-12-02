@@ -68,7 +68,11 @@
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
   renderVals() {
-    const base = 'https://fertilitetplus.se/products/';
+    /* Direkt till Shopifys kassa med en tjänst (Shopifys kundvagnslänk
+       /cart/<variant>:1). Ingen varukorg på sajten sedan 2 december 2026.
+       Variant-id ur Shopify 2 december. */
+    const V = {"spermaprov-analys": "49348191486298", "spermaprov-analys-oxidativ-stress": "50147346383194", "oxigravide": "46473971269978", "sermatrop-alfa-1": "46636975292762", "droppbehandling-med-intralipid": "47500003443034", "utredning-vid-upprepade-missfall-misslyckade-ivf-forsok": "47500014027098", "konsultation-via-telefon": "47500015567194", "utredningen-av-fertilitet": "47500014387546", "telefonkonsultation-med-lakare-kan-endast-bokas-efter-konsultation-pa-kliniken": "47500011405658", "droppbehandling-med-ivig": "47499977425242", "ultraljud": "47500007637338", "droppbehandling-med-intralipid-pa-helger": "47500000395610", "konsultation-pa-kliniken": "47500016517466", "konsultation-pa-kliniken-infor-utlandsbehandling": "47500014518618", "skoldkortelutredning-i-fertil-alder": "47500006130010", "fostertest-harmony-nipt": "47500005572954"};
+    const kassa = (h) => { if (!V[h]) throw new Error('Saknar variant för ' + h); return 'https://shop.fertilitetplus.se/cart/' + V[h] + ':1'; };
     const list = [
       ['spermaprov-analys','Spermaprov analys',2200,'Utredning'],
       ['spermaprov-analys-oxidativ-stress','Spermaprov analys inkl. Oxidativ stress-analys',3800,'Utredning'],
@@ -88,7 +92,7 @@ class Component extends DCLogic {
       ['fostertest-harmony-nipt','Fostertest Harmony NIPT',6500,'Utredning']
     ];
     const all = list.map(([h, name, price, type, img]) => ({
-      handle: h, href: base + h, name, type, img: img || null, noImg: !img,
+      handle: h, href: kassa(h), name, type, img: img || null, noImg: !img,
       price: price.toLocaleString('sv-SE').replace(/\u00a0/g, ' ') + ' kr'
     }));
     const feat = ['oxigravide', 'sermatrop-alfa-1'];
