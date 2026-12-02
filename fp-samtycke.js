@@ -83,12 +83,70 @@
       ad_personalization: val.marknadsforing ? "granted" : "denied",
       personalization_storage: val.marknadsforing ? "granted" : "denied",
     });
+    annonsklick(val);
     window.dataLayer.push({
       event: "samtycke_uppdaterat",
       samtycke_statistik: !!val.statistik,
       samtycke_marknadsforing: !!val.marknadsforing,
     });
   }
+
+  /* --- 3b. Annonsklick till bokningen (Google Ads) ---------------------
+     Mål: kunna mäta i Google Ads när en annons leder till en slutförd
+     bokning i Vårdrummet (patient.nu). Beslutat av Jonna 2 december 2026.
+
+     Bara med ja till marknadsföring. Då sparas Googles klick-id (gclid)
+     från annonsens adress, och när besökaren trycker på en bokningslänk
+     får länken ?fp_ads=1&gclid=... Utan ja får länken ?fp_ads=0, och då tar
+     koden i Vårdrummet bort ett tidigare sparat id. Ingenting annat följer
+     med: ingen behandling, ingen sida, inget om besökaren.
+
+     Klick-id:t läses alltid ur adressen men sparas (sessionStorage) först
+     när besökaren sagt ja. Säger hen nej tas det bort. */
+  var KLICK = "fp-gclid";
+  var GILTIG = /^[A-Za-z0-9_-]{10,250}$/;
+  var klickIAdressen = null;
+  try {
+    var g = new URLSearchParams(window.location.search).get("gclid");
+    if (g && GILTIG.test(g)) klickIAdressen = g;
+  } catch (e) {}
+
+  function annonsklick(val) {
+    try {
+      if (val && val.marknadsforing) {
+        if (klickIAdressen) window.sessionStorage.setItem(KLICK, klickIAdressen);
+      } else {
+        window.sessionStorage.removeItem(KLICK);
+      }
+    } catch (e) {}
+  }
+
+  function bokningslank(a) {
+    var href = a.getAttribute("href") || "";
+    if (!/^https:\/\/patient\.nu\/portal\/public\/calendar\//.test(href)) return;
+    var val = las();
+    var id = null;
+    try { id = window.sessionStorage.getItem(KLICK); } catch (e) {}
+    var ja = !!(val && val.marknadsforing && id && GILTIG.test(id));
+    var u = new URL(href);
+    u.searchParams.delete("fp_ads");
+    u.searchParams.delete("gclid");
+    u.searchParams.set("fp_ads", ja ? "1" : "0");
+    if (ja) u.searchParams.set("gclid", id);
+    a.setAttribute("href", u.toString());
+  }
+
+  /* Länken skrivs om i samma ögonblick som den används: klick, mittenklick,
+     tangentbord och högerklick ("öppna i ny flik"). Fångas tidigt (capture)
+     så att även länkar som ritas upp av skript, t.ex. på bokningssidan,
+     omfattas. */
+  ["click", "auxclick", "contextmenu", "keydown"].forEach(function (typ) {
+    document.addEventListener(typ, function (e) {
+      if (typ === "keydown" && e.key !== "Enter") return;
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (a) bokningslank(a);
+    }, true);
+  });
 
   /* --- 4. Bannern ------------------------------------------------------ */
   function banner() { return document.querySelector("[data-cookie-banner]"); }
