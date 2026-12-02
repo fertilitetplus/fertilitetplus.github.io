@@ -1,33 +1,30 @@
 /**
- * Nya bokningssidan — /pages/boka-tid
- * ===================================
+ * Bokningssidan — /pages/boka-tid
+ * ===============================
  *
- * Förslag A ur Claude Design-ytan "FertilitetPlus – Boka tid, nytt förslag"
- * (artboards A1 Main, A2 Valt och A Desktop), byggd 24 november 2026.
+ * Version 2 enligt Sophies designbrief v2 (25 november 2026) och skisserna
+ * "Boka tid v2 – mobil" och "Boka tid v2 – desktop". Publicerad 2 december.
+ * Förslag A (24 november) var första versionen.
  *
  * Varför sidan byggs här och inte i Claude Design
  * -----------------------------------------------
  * Claude Design stänger 14 december 2026 och projekten följer inte med.
  * Sidan behöver dessutom beteende som en frusen designexport inte kan bära:
- * klinikväljaren, bottenarket på mobil och dragspelet på dator. Därför
- * byggs den som utlandssidorna: skalet (huvud, meny, sidfot, typsnitt,
- * cookiebanner, mätning, chatt) klipps ur den redan byggda Boka tid-sidan
- * och bara mittpartiet byts ut.
+ * klinikväljaren, raderna som fälls ut och situationsraderna. Därför byggs
+ * den som utlandssidorna: skalet (huvud, meny, sidfot, typsnitt,
+ * cookiebanner, mätning) klipps ur den redan byggda Boka tid-sidan och
+ * bara mittpartiet byts ut. Chattskripten tas bort på den här sidan.
  *
- * Fakta
- * -----
- * Layouten följer förslaget. Texter och priser är kontrollerade mot
- * prislistan (design/behandlingar-data.js) och patient.nu 24 november.
- * Där förslaget sa något annat står ändringen i ANDRINGAR längst ner.
+ * Texter
+ * ------
+ * Layout och texter är v2:s. Fälten som stod [Fyll i] har Maries texter.
+ * Avvikelser från v2 står i ANDRINGAR. Priser är kontrollerade mot
+ * prislistan och patient.nu.
  *
  * Bokningslänkarna
  * ----------------
- * patient.nu sparar vald tidstyp i en kaka, inte i adressen. En länk till
- * "#step-3" visar därför "Inga bokningsbara tider" för en ny besökare.
- * Varje tjänst behöver en egen webbtidbok med bara den tjänsten. Linnea
- * skapar dem. Tills de finns och är provade pekar varje tjänst på stadens
- * gemensamma tidbok, där tjänsten heter exakt det som står i calNamn.
- * Länkarna ligger i BOKNING. Det är det enda som behöver röras om de ändras.
+ * Linneas direktlänkar per tidstyp: …/calendar/<tidbok>/<tidstyp>#step-3.
+ * De ligger i BOKNING. Det är det enda som behöver röras om de ändras.
  */
 
 import fs from "node:fs/promises";
@@ -108,296 +105,336 @@ const KLINIK = {
     namn: "Göteborg",
     adress: "Askims kyrkväg 46, 436 42 Askim",
     kort: "Askims kyrkväg 46, Askim",
-    tider: "Mån–fre efter förfrågan, lör–sön efter förfrågan",
+    /* Sophies brief v2, punkt 3 och 9 */
+    tider: "Tider efter förfrågan",
     extra: "",
     karta: "https://www.google.com/maps/search/?api=1&query=Askims+kyrkv%C3%A4g+46%2C+436+42+Askim",
   },
 };
 
-/* Ordningen är Sophies: de vanligaste först, dropp sist. */
+/* --- Tjänsterna (Sophies v2, 25 november) ----------------------------
+   Namn, kort beskrivning och "Vad som ingår" är v2:s. Fälten som stod
+   [Fyll i] i v2 har Maries texter (via Sophie 2 december, bekräftade av
+   Jonna). Tomt fält visas inte: inga [Fyll i] på sajten.
+   namnBoka = hur tjänsten heter i knappen "Boka … i Stockholm". */
 const TJANSTER = [
   {
-    id: "fert", namn: "Fertilitetsutredning",
-    kort: "Konsultation, hormonprover, sköldkörtelprov och telefonuppföljning.",
+    id: "fert", namn: "Fertilitetsutredning", namnBoka: "fertilitetsutredning",
+    kort: "Varför dröjer graviditeten?",
     pris: "från 2 900 kr", tid: "30 min",
-    ingar: "En utredning med konsultation, hormonprover, sköldkörtelprov och uppföljning av blodprov via telefon. Om ultraljud/läkarkonsultation rekommenderas i förlängningen tillkommer 1 900 kr.",
-    regel: "Fertilitetsprover tas dag 2–4 i cykeln. Du får remiss vid besöket så att proverna kan tas när det är rätt tid i cykeln.",
+    ingar: "Konsultation, hormonprover, sköldkörtelprov och uppföljning per telefon.",
+    andrar: "", // väntar på Marie
+    svar: "Efter cirka en vecka. Vi ringer dig på en tid som bokas vid första besöket, och du får svaret digitalt.",
     boka: "Vilken dag som helst. Proverna tas på cykeldag 2–4.",
-    svar: "Efter cirka en vecka. Vi ringer dig på en tid som bokas vid första besöket, och du får svaret digitalt.",
-    andrar: "", // väntar på Marie
   },
   {
-    id: "sperma", namn: "Spermaprov",
-    kort: "Antal, rörlighet och utseende. Uppföljning sker oftast samma dag eller dagen efter.",
-    pris: "från 2 200 kr", tid: "30 min",
-    ingar: {
-      sthlm: "Spermaprovsanalys 2 200 kr: bestämning av antal och koncentration, klassificering av rörlighet och bedömning av spermiernas utseende. Spermaprov + DNA-fragmentering 7 900 kr: fördjupat prov av spermiernas DNA-kvalitet, svar nästa arbetsdag.",
-      gbg: "Spermaprovsanalys 2 200 kr: bestämning av antal och koncentration, klassificering av rörlighet och bedömning av spermiernas utseende. Spermaprov + oxidativ stress 3 800 kr: utökad analys där även mätning av oxidativ stress ingår.",
-    },
-    regel: "Avhållsamhet inför provet är 2–5 dagar. Provet lämnas på kliniken, eller medhavt hemifrån – då behöver det vara hos oss senast en timme efter provtagning.",
-    boka: "På alla utlagda tider.",
-    svar: "Spermaprov samma dag. DNA-fragmentering nästa arbetsdag.",
-    andrar: "Med oxidativ stress 3 800 kr (bara i Göteborg). Med DNA-fragmentering 7 900 kr (bara i Stockholm).",
-  },
-  {
-    id: "immun", namn: "Immunologisk utredning",
-    kort: "För dig med upprepade missfall eller IVF utan resultat. NK-celler, sköldkörtel och koagulation.",
+    id: "immun", namn: "Immunologisk utredning", namnBoka: "immunologisk utredning",
+    kort: "Vid upprepade missfall eller misslyckad IVF",
     pris: "från 5 000 kr", tid: "30 min",
-    ingar: "Konsultation på kliniken med immunologiska prover (bl.a. NK-celler), sköldkörtelprover och koagulationsprover, samt uppföljning av blodprov via telefon. Om ultraljud/läkarkonsultation rekommenderas i förlängningen tillkommer 1 900 kr.",
-    regel: "Provtagning kan inte ske på fredagar, dag före röd dag eller på röd dag, på grund av bestämmelser från labbet.",
-    svar: "Efter cirka en vecka. Vi ringer dig på en tid som bokas vid första besöket, och du får svaret digitalt.",
+    ingar: "Bland annat NK-celler, sköldkörtel och koagulation.",
     andrar: "", // väntar på Marie
+    svar: "Efter cirka en vecka. Vi ringer dig på en tid som bokas vid första besöket, och du får svaret digitalt.",
+    boka: "Alla dagar utom fredagar, dagen före röd dag och röda dagar. Det beror på labbets regler.",
   },
   {
-    id: "lakare", namn: "Läkarbesök med ultraljud",
-    kort: "Inför eller under graviditet, hos läkare på kliniken i Stockholm.",
+    id: "sperma", namn: "Spermaprov", namnBoka: "spermaprov",
+    kort: "Analys av spermierna",
+    pris: "från 2 200 kr", tid: "30 min",
+    ingar: "Spermaprovsanalys.",
+    andrar: "Med oxidativ stress 3 800 kr (bara i Göteborg). Med DNA-fragmentering 7 900 kr (bara i Stockholm).",
+    svar: "Spermaprov samma dag. DNA-fragmentering nästa arbetsdag.",
+    boka: "På alla utlagda tider.",
+    /* Sajtens egen text (spermaprovsidan och prislistan). Inte i v2, men
+       patienten behöver veta det före besöket. */
+    tankPa: "Avhållsamhet inför provet är 2–5 dagar. Provet lämnas på kliniken, eller medhavt hemifrån – då behöver det vara hos oss senast en timme efter provtagning.",
+  },
+  {
+    id: "lakare", namn: "Läkarbesök med ultraljud", namnBoka: "läkarbesök",
+    kort: "Före eller under graviditet",
     pris: "1 900 kr", tid: "30 min",
-    ingar: "Ett fysiskt besök hos vår läkare där både läkarkonsultation och ultraljud ingår. Passar dig som vill ha en kontroll inför en graviditet (livmoder och äggstockar, planering inför t.ex. IVF) eller extra trygghet under graviditeten. Ingen remiss behövs.",
-    regel: "",
+    ingar: "Ultraljud och samtal med läkare.",
+    andrar: "Fast pris.",
+    svar: "",
     boka: "När det passar dig, till exempel tidigt i cykeln, runt ägglossningen eller under graviditeten.",
   },
   {
-    id: "utland", namn: "Konsultation vid utlandsbehandling",
-    kort: "Genomgång av klinikens provprotokoll, remisser och bokning av ultraljud.",
-    pris: "1 200 kr", tid: "30 min",
-    ingar: "För dig som genomgår fertilitetsbehandling utomlands och vill göra undersökningar och provtagning i Sverige. Konsultation på kliniken eller via telefon där en barnmorska går igenom ditt protokoll och skriver blodprovsremisser, med uppföljning via telefon. Kostnad för blodprover eller ultraljud tillkommer.",
-    regel: "",
-    boka: "När du har fått provprotokollet från din klinik.",
-    andrar: "Konsultationen kostar 1 200 kr. Prover och behandlingar som din klinik önskar tillkommer.",
-    mer: { text: "Mer om IVF och utlandsbehandlingar", href: "/pages/provtagning-infor-behandling-utomlands" },
-  },
-  {
-    id: "nipt", namn: "Fostertest Harmony NIPT",
-    kort: "Från graviditetsvecka 11. Blodprov som kompletteras med ett ultraljud.",
+    id: "nipt", namn: "Fostertest NIPT", namnBoka: "NIPT",
+    kort: "Harmony NIPT",
     pris: "6 500 kr", tid: "30 min",
-    ingar: "Blodprovtagning, ultraljud utfört av läkare och uppföljning av testet via telefon.",
-    regel: "",
-    boka: "Från graviditetsvecka 11.",
+    ingar: "Blodprov som undersöker fostrets kromosomer.",
+    andrar: "Fast pris.",
     svar: "Efter cirka två veckor.",
+    boka: "Från graviditetsvecka 11.",
   },
   {
-    id: "dropp", namn: "Droppbehandling",
-    kort: "Immunologiska dropp och vitamindropp.",
+    id: "utland", namn: "Inför behandling utomlands", namnBoka: "konsultation",
+    kort: "Prover och ultraljud här hemma",
+    pris: "1 200 kr", tid: "30 min",
+    ingar: "Genomgång av klinikens provprotokoll, remisser och bokning av ultraljud.",
+    andrar: "Konsultationen kostar 1 200 kr. Prover och behandlingar som din klinik önskar tillkommer.",
+    svar: "",
+    boka: "När du har fått provprotokollet från din klinik.",
+  },
+  {
+    id: "dropp", namn: "Droppbehandling", namnBoka: "dropp",
+    kort: "Intralipid, IVIG och vitaminer",
     pris: "från 850 kr", tid: "45–120 min",
-    ingar: "Intralipid 1 600 kr (vardag) / 2 200 kr (helg), du behöver tåla ägg och soja. IVIG 2 500 kr, för dig som fått det utskrivet av läkare – du tar med ditt eget preparat. Multivitamindropp 900 kr. C-vitamindropp 850 kr. Alla dropp ges av barnmorska eller sjuksköterska.",
-    regel: "",
+    ingar: "Intralipid, IVIG (specialdropp), multivitamin eller C-vitamin.",
+    andrar: "Typ av dropp: C-vitamin 850 kr, multivitamin 900 kr, Intralipid 1 600 kr (helg 2 200 kr), IVIG 2 500 kr.",
+    svar: "Inga svar, det är en behandling.",
     boka: "Alla vardagar. Helgtider på förfrågan, ring oss på 010 190 36 90.",
+    /* Sajtens egen text (prislistan). Inte i v2, men viktigt före behandling. */
+    tankPa: "För Intralipid behöver du tåla ägg och soja. IVIG är för dig som fått det utskrivet av läkare – du tar med ditt eget preparat.",
   },
 ];
 
-const OSAKER = [
-  { id: "bm", namn: "Konsultation med barnmorska", pris: "900 kr", fyllt: true,
-    rubrik: "Konsultation med barnmorska", tid: "30 min",
-    ingar: "Ett första besök på kliniken för att påbörja en utredning eller undersökning, eller för att få kontakt med läkare. Den som tar emot dig är barnmorska eller sjuksköterska.", },
-  { id: "telefon", namn: "Telefonkonsultation, 15 min", pris: "250 kr", fyllt: false,
-    rubrik: "Telefonkonsultation med barnmorska", tid: "15 min",
-    ingar: "Ett telefonsamtal med en barnmorska för råd och vägledning kring din fertilitet och dina nästa steg, utan att du behöver besöka kliniken. Vid konsultation på telefon betalar du med Swish innan samtalet.", },
+/* Grön ruta: "Vill du prata med någon först?" (v2 punkt 6) */
+const PRATA = [
+  { id: "telefon", namn: "Telefonkonsultation, 15 min", pris: "250 kr", fyllt: true },
+  { id: "bm", namn: "Besök hos barnmorska", pris: "900 kr", fyllt: false },
 ];
 
+/* Situationsrader (v2 punkt 5). till = tjänst som fälls ut, eller
+   "prata" = den gröna rutan. Rad 2 och 3: Maries kopplingar och ordalydelse. */
+const SITUATIONER = [
+  { text: "Vi har försökt ett tag utan att lyckas", leder: "Fertilitetsutredning", till: "fert" },
+  { text: "Jag har haft ett missfall", leder: "Telefonkonsultation, 15 min", till: "prata" },
+  { text: "Jag har haft två eller fler missfall eller IVF utan resultat", leder: "Immunologisk utredning", till: "immun" },
+  { text: "Jag är gravid", leder: "Läkarbesök med ultraljud eller NIPT", till: "lakare" },
+  { text: "Vi ska göra IVF eller behandling utomlands", leder: "Konsultation vid utlandsbehandling", till: "utland" },
+  { text: "Jag vill testa spermierna", leder: "Spermaprov", till: "sperma" },
+  { text: "Jag vet inte", leder: "Vi hjälper dig välja", till: "prata" },
+];
+
+/* Bra att veta (v2 punkt 8). "Som i dag" = sajtens nuvarande text. */
 const VETA = [
-  ["Ingen remiss behövs", "Du bokar själv, direkt. Vi har ingen åldersgräns och alla är välkomna, oavsett relation eller livssituation."],
-  ["Rätt dag i cykeln", "Fertilitetsprover tas dag 2–4 i cykeln. Du får remiss vid besöket så att proverna kan tas när det är rätt tid i cykeln."],
+  ["När ska jag boka fertilitetsutredning?", "Vilken dag som helst. Proverna tas på cykeldag 2–4."],
   ["Immunologiska prover", "Provtagning kan inte ske på fredagar, dag före röd dag eller på röd dag, på grund av bestämmelser från labbet."],
+  ["Vem kan boka?", "Du bokar själv, direkt. Vi har ingen åldersgräns och alla är välkomna, oavsett relation eller livssituation."],
   ["Betalning", "Vid konsultation på telefon betalar du med Swish innan samtalet. På kliniken kan du dela upp betalningen med Klarna – meddela oss vid ditt besök."],
+  ["Avbokning", "Avboka senast 24 timmar innan. Uteblivet besök debiteras 450 kr."],
 ];
 
-/* Ändringar mot förslagets texter, för granskningen före publicering. */
+/* Avvikelser från v2, för granskningen före publicering. */
 export const ANDRINGAR = [
-  "Alla texter är sajtens egna (Boka tid-sidan, prislistan, tjänstesidorna, sidfoten) i stället för förslagets.",
-  "Inte på sajten i dag, därför borttaget: \"Vi är en privat fertilitetsklinik …\" och \"Räkna första mensdagen som dag 1\".",
-  "Avbokningsregeln står med, ordagrant som i patient.nu: \"Avbokning sker senast 24 timmar innan ditt bokade besöks starttid. Vid uteblivet besök debiteras en kostnad på 450 kr via faktura.\" (Jonna 24/11).",
-  "\"Delbetala med Klarna\" står kvar som trygghetspunkt eftersom Sophie bad om det. Sajten säger annars \"dela upp betalningen med Klarna\".",
-  "Rubrikerna använder Cormorant 400 kursiv. Förslaget anger 500 kursiv, men den vikten finns inte bland sajtens typsnitt.",
-  "Den flytande chattknappen (+) står kvar.",
+  "Maries texter ersätter v2:s [Fyll i] och v2:s text för När du kan boka (fertilitetsutredning). Tomma fält (Vad som ändrar priset för fertilitets- och immunologisk utredning, När svaren kommer för läkarbesök och utlandskonsultation) visas inte.",
+  "Situationsraden om missfall leder till telefonkonsultationen (Marie), inte besök hos barnmorska.",
+  "Spermaprov och dropp har en kort Tänk på-rad med sajtens egna texter (avhållsamhet; ägg och soja, IVIG). De finns inte i v2.",
+  "Spermaprov har en extra knapp för DNA-fragmentering (Stockholm) respektive oxidativ stress (Göteborg), och dropp en knapp per dropp, eftersom de bokas som egna tidstyper.",
+  "Klinikernas tider är sajtens (09:00), inte v2:s (09.00). Göteborg: Sophies text.",
+  "Du träffar oss är byggd men dold tills foton och Fridas text finns.",
+  "Menyn (Varukorg, Produkter) och telefonnumret i headern ändras för hela sajten i samma steg som varukorgen tas bort, inte bara här.",
+  "Rubrikerna i Cormorant 400 kursiv (500 finns inte bland sajtens typsnitt).",
 ];
 
 /* --- HTML ---------------------------------------------------------- */
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const TEL = '<a href="tel:+46101903690">010 190 36 90</a>';
+const telLank = (s) => esc(s).replace(/010 190 36 90/, TEL);
 
 const pil = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`;
-const ut = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>`;
 
-function ingarFor(t, k) { return typeof t.ingar === "string" ? t.ingar : t.ingar[k]; }
+/* Bokningsknappar per stad, färdiga som HTML (byggs här, inte i skriptet). */
+function bokknappar(t, k) {
+  const v = BOKNING[t.id][k];
+  if (!v) return "";
+  const stad = KLINIK[k].namn;
+  /* Knappens text säger vad och var (v2 punkt 4). Spermaprov och dropp har
+     en knapp per tidstyp; namnen nedan måste finnas för varje val. */
+  const NAMN = {
+    "Spermaprov": "spermaprov",
+    "Spermaprov + DNA-fragmentering": "spermaprov med DNA-fragmentering",
+    "Spermaprov + oxidativ stress": "spermaprov med oxidativ stress",
+    "Intralipid": "Intralipid", "IVIG": "IVIG",
+    "Multivitamin": "multivitamindropp", "C-vitamin": "C-vitamindropp",
+  };
+  const knappar = v.filter((o) => o.url).map((o, i) => {
+    let text;
+    if (v.length === 1) text = `Boka ${t.namnBoka} i ${stad}`;
+    else {
+      const n = NAMN[o.text.split(",")[0]];
+      if (!n) throw new Error(`bokningssidan: inget knappnamn för "${o.text}"`);
+      text = `Boka ${n} i ${stad}`;
+    }
+    return `<a class="fpb-boka${i === 0 ? "" : " sekundar"}" href="${esc(o.url)}" target="_blank" rel="noopener" data-bokning>${esc(text)}</a>`;
+  });
+  return `<div class="fpb-bokval" data-visa="${k}">${knappar.join("")}</div>`;
+}
 
-/* All data som skriptet behöver, i en JSON-ö. */
-function data() {
-  const alla = {};
-  for (const t of [...TJANSTER, ...OSAKER]) {
-    alla[t.id] = {
-      namn: t.rubrik || t.namn, pris: t.pris, tid: t.tid,
-      ingar: { sthlm: ingarFor(t, "sthlm"), gbg: ingarFor(t, "gbg") },
-      regel: t.regel || "", bokning: BOKNING[t.id], mer: t.mer || null,
-      boka: t.boka || "", svar: t.svar || "", andrar: t.andrar || "",
-    };
-  }
-  return { tjanster: alla, klinik: KLINIK };
+function falt(etikett, text) {
+  return text ? `<div class="fpb-falt"><p class="fpb-faltrubrik">${etikett}</p><p>${telLank(text)}</p></div>` : "";
 }
 
 function rad(t) {
   const baraSthlm = !BOKNING[t.id].gbg;
   return `
-      <li class="fpb-rad"${baraSthlm ? ' data-bara-sthlm' : ""}>
-        <a class="fpb-radknapp" href="${esc(forsta(t.id, "sthlm"))}" data-tjanst="${t.id}" data-lank-sthlm="${esc(forsta(t.id, "sthlm"))}"${forsta(t.id, "gbg") ? ` data-lank-gbg="${esc(forsta(t.id, "gbg"))}"` : ""} aria-expanded="false" aria-controls="fpb-panel-${t.id}">
+      <li class="fpb-rad" id="fpb-${t.id}"${baraSthlm ? " data-bara-sthlm" : ""}>
+        <button type="button" class="fpb-radknapp" aria-expanded="false" aria-controls="fpb-panel-${t.id}">
           <span class="fpb-radtext">
             <span class="fpb-namn">${esc(t.namn)}</span>
             <span class="fpb-kort">${esc(t.kort)}</span>
-            <span class="fpb-pris"><strong>${esc(t.pris)}</strong><span>${esc(t.tid)}</span></span>
-            ${baraSthlm ? '<span class="fpb-bara">Endast i Stockholm</span>' : ""}
+            <span class="fpb-pris"><strong>${esc(t.pris)}</strong> <span>${esc(t.tid)}</span></span>
+            ${baraSthlm ? '<span class="fpb-bara">Finns bara i Stockholm</span>' : ""}
           </span>
           <span class="fpb-ikon" aria-hidden="true"><span class="fpb-pil">${pil}</span><span class="fpb-plus"></span></span>
-        </a>
-        <div class="fpb-panel" id="fpb-panel-${t.id}" hidden></div>
+        </button>
+        <div class="fpb-panel" id="fpb-panel-${t.id}" hidden>
+          <div class="fpb-faltgrid">
+            ${falt("Vad som ingår", t.ingar)}
+            ${falt("Vad som ändrar priset", t.andrar)}
+            ${falt("När svaren kommer", t.svar)}
+            ${falt("När du kan boka", t.boka)}
+          </div>
+          ${t.tankPa ? `<p class="fpb-tankpa"><strong>Tänk på:</strong> ${esc(t.tankPa)}</p>` : ""}
+          ${bokknappar(t, "sthlm")}${bokknappar(t, "gbg")}
+          ${baraSthlm ? '<p class="fpb-baratext" data-visa="gbg">Finns bara i Stockholm.</p>' : ""}
+        </div>
       </li>`;
 }
+
+function prataRuta() {
+  return `
+  <div class="fpb-prata" id="fpb-prata" tabindex="-1" aria-labelledby="fpb-pratarubrik">
+    <h2 id="fpb-pratarubrik">Vill du prata med någon först?</h2>
+    <p>Prata med en barnmorska. Hon går igenom din situation och hjälper dig vidare till rätt utredning.</p>
+    ${PRATA.map((o) => ["sthlm", "gbg"].map((k) => `<a class="fpb-knapp${o.fyllt ? " fyllt" : ""}" data-visa="${k}" href="${esc(forsta(o.id, k))}" target="_blank" rel="noopener" data-bokning><span>${esc(o.namn)}</span><span>${esc(o.pris)}</span></a>`).join("")).join("\n    ")}
+    <p class="fpb-ringrad">Eller ring oss på ${TEL}</p>
+  </div>`;
+}
+
+const IKON = {
+  bock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>',
+  klocka: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  kort: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/></svg>',
+};
 
 function innehall() {
   const k = KLINIK;
   return `
 <div id="fp-boka" data-klinik="sthlm">
 <style>
-#fp-boka{--kol:#3A3530;--linne:#F8F6F2;--sten:#EBE7E1;--salvia:#7E9680;--morksalvia:#566B59;--text2:#57524D;--text3:#615B55;--linje:#E4E1DB;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--kol);background:var(--linne)}
+#fp-boka{--kol:#3A3530;--linne:#F8F6F2;--sten:#EBE7E1;--morksalvia:#566B59;--text2:#3E3934;--text3:#615B55;--linje:#E4E1DB;--gron:#E6ECE5;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--kol);background:var(--linne)}
 #fp-boka *{box-sizing:border-box}
 #fp-boka a{color:var(--kol)}
+#fp-boka a:focus-visible,#fp-boka button:focus-visible,#fp-boka summary:focus-visible{outline:2px solid var(--kol);outline-offset:2px}
 #fp-boka .fpb-wrap{max-width:1200px;margin:0 auto;padding:28px 20px 8px}
-#fp-boka .fpb-etikett{margin:0;font-size:12px;letter-spacing:.18em;font-weight:600;color:var(--morksalvia);text-transform:uppercase}
-#fp-boka h1{margin:10px 0 0;font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:400;font-size:40px!important;line-height:1.05!important;letter-spacing:-.01em}
-#fp-boka .fpb-intro{margin:10px 0 0;font-size:16px;line-height:1.5;color:var(--text2);max-width:36em}
-#fp-boka .fpb-steg{margin:16px 0 0;padding:0;list-style:none;display:flex;gap:6px;font-size:13px;color:#3E3934}
-#fp-boka .fpb-steg li{flex:1;padding:8px 10px;background:var(--sten);border-radius:8px}
-#fp-boka .fpb-steg strong{font-weight:600}
-#fp-boka .fpb-klinik{margin-top:18px;display:flex;flex-direction:column;gap:10px}
-#fp-boka .fpb-klinikrubrik{display:none;font-size:14px;font-weight:600}
+#fp-boka .fpb-etikett,#fp-boka h2.fpb-sm{margin:0;font-size:13px!important;line-height:1.4!important;letter-spacing:.14em;font-weight:600;color:var(--morksalvia);text-transform:uppercase}
+#fp-boka h1{margin:10px 0 0;font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:400;font-size:40px!important;line-height:1.05!important}
+#fp-boka .fpb-intro{margin:10px 0 0;font-size:16px;line-height:1.5;color:var(--text2);max-width:30em}
+#fp-boka .fpb-klinik{margin-top:22px;display:flex;flex-direction:column;gap:10px}
 #fp-boka .fpb-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--sten);border-radius:12px}
-#fp-boka .fpb-seg button{min-height:44px;border:0;border-radius:9px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;background:transparent;color:var(--text2)}
+#fp-boka .fpb-seg button{min-height:44px;border:0;border-radius:9px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;background:transparent;color:var(--text3)}
 #fp-boka .fpb-seg button[aria-pressed="true"]{background:#fff;color:var(--kol);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-#fp-boka .fpb-seg button:focus-visible,#fp-boka a:focus-visible,#fp-boka summary:focus-visible{outline:2px solid var(--kol);outline-offset:2px}
-#fp-boka .fpb-plats{display:flex;gap:8px;font-size:14px;line-height:1.45;color:var(--text2)}
-#fp-boka .fpb-plats svg{flex:none;margin-top:2px}
-#fp-boka[data-klinik="sthlm"] [data-visa="gbg"],#fp-boka[data-klinik="gbg"] [data-visa="sthlm"]{display:none}
-#fp-boka .fpb-lista{margin-top:24px}
-#fp-boka h2.fpb-sm{margin:0 0 6px;font-size:13px!important;line-height:1.4!important;letter-spacing:.14em;font-weight:600;color:var(--morksalvia);text-transform:uppercase}
-#fp-boka .fpb-rader{list-style:none;margin:0;padding:0;border-top:1px solid var(--linje)}
-#fp-boka .fpb-rad{border-bottom:1px solid var(--linje)}
-#fp-boka .fpb-radknapp{display:flex;align-items:center;gap:14px;padding:18px 0;text-decoration:none;min-height:44px}
-#fp-boka .fpb-radtext{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
-#fp-boka .fpb-namn{font-size:17px;font-weight:500}
+#fp-boka .fpb-plats{margin:0;font-size:14px;line-height:1.5;color:var(--text3)}
+#fp-boka .fpb-gbgruta{margin:0;padding:12px 14px;background:#fff;border:1px solid var(--linje);border-radius:12px;font-size:14px;line-height:1.5;color:var(--text2)}
+#fp-boka .fpb-gbgruta a{font-weight:600}
+#fp-boka .fpb-situationslank{align-self:flex-start;font-size:15px;font-weight:500;line-height:1.35;text-underline-offset:4px;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+#fp-boka[data-klinik="sthlm"] [data-visa="gbg"],#fp-boka[data-klinik="gbg"] [data-visa="sthlm"]{display:none!important}
+#fp-boka .fpb-lista{margin-top:20px}
+#fp-boka .fpb-lista h2.fpb-sm{padding-bottom:10px;border-bottom:1px solid var(--linje)}
+#fp-boka .fpb-rader{list-style:none;margin:0;padding:0}
+#fp-boka .fpb-rad{border-bottom:1px solid var(--linje);scroll-margin-top:90px}
+#fp-boka .fpb-radknapp{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:16px 0;min-height:44px;cursor:pointer;color:var(--kol)}
+#fp-boka .fpb-radknapp:focus-visible{outline:2px solid var(--kol);outline-offset:2px}
+#fp-boka .fpb-radtext{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+#fp-boka .fpb-namn{font-size:18px;font-weight:500;line-height:1.3}
 #fp-boka .fpb-kort{font-size:14px;line-height:1.4;color:var(--text3)}
-#fp-boka .fpb-pris{font-size:14px;margin-top:2px}
+#fp-boka .fpb-pris{font-size:14px;margin-top:3px;white-space:nowrap}
 #fp-boka .fpb-pris strong{font-weight:600}
-#fp-boka .fpb-pris span{color:var(--text3);margin-left:8px}
-#fp-boka .fpb-bara{display:none;align-self:flex-start;margin-top:4px;font-size:12px;font-weight:500;color:#8A4B2E;background:#F4E6DD;padding:3px 8px;border-radius:99px}
-#fp-boka[data-klinik="gbg"] [data-bara-sthlm]{opacity:.6}
+#fp-boka .fpb-pris span{color:var(--text3);margin-left:2px}
+#fp-boka .fpb-bara{display:none;align-self:flex-start;margin-top:6px;font-size:12px;font-weight:500;color:#566B59;background:var(--gron);padding:3px 8px;border-radius:99px}
+#fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-radtext>span:not(.fpb-bara){opacity:.55}
 #fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-bara{display:inline-block}
-#fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-radknapp{pointer-events:none;cursor:default}
-#fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-pil{visibility:hidden}
-#fp-boka .fpb-ikon{flex:none;display:flex}
-#fp-boka .fpb-plus{display:none;width:20px;text-align:center;font-size:22px;font-weight:300;color:var(--morksalvia)}
+#fp-boka .fpb-ikon{flex:none;display:flex;color:var(--kol)}
+#fp-boka .fpb-pil{display:flex;transition:transform .15s}
+#fp-boka [aria-expanded="true"] .fpb-pil{transform:rotate(90deg)}
+#fp-boka .fpb-plus{display:none;width:36px;height:36px;border:1px solid var(--kol);border-radius:50%;align-items:center;justify-content:center;font-size:20px;font-weight:300;line-height:1}
 #fp-boka .fpb-plus::before{content:"+"}
 #fp-boka [aria-expanded="true"] .fpb-plus::before{content:"–"}
-#fp-boka .fpb-allalank{margin-top:14px;font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
-#fp-boka .fpb-osaker{margin-top:16px;padding:22px 20px;background:#E6ECE5;border-radius:16px;display:flex;flex-direction:column;gap:12px}
-#fp-boka .fpb-osaker h2{margin:0;font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:400;font-size:28px!important;line-height:1.1!important}
-#fp-boka .fpb-osaker p{margin:0;font-size:15px;line-height:1.5;color:#3E4A40}
-#fp-boka .fpb-knapp{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:0 18px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:500;border:1px solid var(--kol)}
-#fp-boka .fpb-knapp.fyllt{background:var(--kol);color:#F8F6F2}
-#fp-boka .fpb-knapp.fyllt span:last-child{opacity:.85;font-weight:400}
-#fp-boka .fpb-knapp:not(.fyllt) span:last-child{font-weight:400}
-#fp-boka .fpb-veta{margin-top:32px}
+#fp-boka .fpb-panel{padding:0 0 20px}
+#fp-boka .fpb-faltgrid{display:flex;flex-direction:column;gap:14px}
+#fp-boka .fpb-falt p{margin:0;font-size:15px;line-height:1.5;color:var(--text2)}
+#fp-boka .fpb-falt p.fpb-faltrubrik{margin:0 0 4px;font-size:12px;letter-spacing:.12em;font-weight:600;color:var(--morksalvia);text-transform:uppercase}
+#fp-boka .fpb-falt a{font-weight:600;white-space:nowrap}
+#fp-boka .fpb-tankpa{margin:14px 0 0;padding:10px 14px;background:#FBF1E8;border-radius:10px;font-size:14px;line-height:1.5;color:#4A2A1B}
+#fp-boka .fpb-tankpa strong{font-weight:600}
+#fp-boka .fpb-bokval{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+#fp-boka .fpb-boka{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:10px 22px;background:var(--kol);color:#F8F6F2!important;border:1px solid var(--kol);border-radius:12px;text-decoration:none;font-size:16px;font-weight:500;line-height:1.3}
+#fp-boka .fpb-boka.sekundar{background:transparent;color:var(--kol)!important}
+#fp-boka .fpb-baratext{margin:14px 0 0;font-size:14px;color:var(--text3)}
+#fp-boka .fpb-allalank{margin-top:12px;font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+#fp-boka .fpb-situationer{margin-top:28px;scroll-margin-top:90px}
+#fp-boka .fpb-situationer h2.fpb-sm{padding-bottom:6px}
+#fp-boka .fpb-situationer ul{list-style:none;margin:0;padding:0}
+#fp-boka .fpb-situationer li{border-bottom:1px solid var(--linje)}
+#fp-boka .fpb-sitknapp{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:14px 0;min-height:56px;cursor:pointer;color:var(--kol)}
+#fp-boka .fpb-sitknapp:focus-visible{outline:2px solid var(--kol);outline-offset:2px}
+#fp-boka .fpb-sitknapp span:first-child{flex:1;display:flex;flex-direction:column;gap:2px}
+#fp-boka .fpb-sitknapp strong{font-size:16px;font-weight:500;line-height:1.35}
+#fp-boka .fpb-sitknapp small{font-size:13px;color:var(--text3)}
+#fp-boka .fpb-sitknapp svg{flex:none;width:16px;height:16px}
+#fp-boka .fpb-prata{margin-top:28px;padding:22px 20px;background:var(--gron);border-radius:16px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:90px}
+#fp-boka .fpb-prata:focus{outline:none}
+#fp-boka .fpb-prata h2{margin:0;font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:400;font-size:30px!important;line-height:1.1!important}
+#fp-boka .fpb-prata p{margin:0;font-size:15px;line-height:1.5;color:#3E4A40}
+#fp-boka .fpb-prata .fpb-ringrad{font-size:14px}
+#fp-boka .fpb-prata .fpb-ringrad a{font-weight:600}
+#fp-boka .fpb-knapp{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:10px 18px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500;border:1px solid var(--kol);background:#fff}
+#fp-boka .fpb-knapp.fyllt{background:var(--kol);color:#F8F6F2!important}
+#fp-boka .fpb-knapp span:last-child{white-space:nowrap;font-weight:400}
+#fp-boka .fpb-traffa{display:none}
+#fp-boka .fpb-veta{margin-top:36px}
+#fp-boka .fpb-veta h2.fpb-sm{padding-bottom:4px}
 #fp-boka .fpb-veta details{border-bottom:1px solid var(--linje)}
 #fp-boka .fpb-veta summary{list-style:none;min-height:56px;padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;font-weight:500;cursor:pointer}
 #fp-boka .fpb-veta summary::-webkit-details-marker{display:none}
-#fp-boka .fpb-veta summary::after{content:"+";font-size:20px;font-weight:300;color:var(--morksalvia)}
+#fp-boka .fpb-veta summary::after{content:"+";font-size:20px;font-weight:300;color:var(--kol)}
 #fp-boka .fpb-veta details[open] summary::after{content:"–"}
 #fp-boka .fpb-veta details p{margin:0 0 16px;font-size:15px;line-height:1.55;color:var(--text2)}
-#fp-boka .fpb-trygg{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#fp-boka .fpb-trygg div{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:13px;line-height:1.35;color:#3E3934}
-#fp-boka .fpb-kliniker{margin-top:32px;padding-bottom:40px;display:flex;flex-direction:column;gap:12px}
-#fp-boka .fpb-kortklinik{padding:18px;background:#fff;border:1px solid var(--linje);border-radius:14px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:var(--text2)}
-#fp-boka .fpb-kortklinik strong{font-size:17px;font-weight:500;color:var(--kol)}
-#fp-boka .fpb-kortklinik a{margin-top:6px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
-#fp-boka .fpb-betala{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--text2)}
-#fp-boka .fpb-betala a{font-weight:500}
-/* Panelinnehåll, används både i arket och i dragspelet */
-#fp-boka .fpb-info{display:flex;flex-direction:column;gap:14px}
-#fp-boka .fpb-fakta{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}
-#fp-boka .fpb-fakta strong{font-weight:600}
-#fp-boka .fpb-fakta span{color:var(--text3)}
-#fp-boka .fpb-info h3{margin:0 0 6px;font-size:15px!important;font-weight:600}
-#fp-boka .fpb-knapp span:last-child{white-space:nowrap}
-#fp-boka .fpb-knapp{padding-top:10px;padding-bottom:10px}
-#fp-boka .fpb-dator{display:none}
-#fp-boka .fpb-info p{margin:0;font-size:15px;line-height:1.5;color:var(--text2)}
-#fp-boka .fpb-regel{padding:14px 16px;background:#FBF1E8;border-radius:12px;display:flex;gap:12px;align-items:flex-start}
-#fp-boka .fpb-regel p{color:#4A2A1B}
-#fp-boka .fpb-regel strong{font-weight:600}
-#fp-boka .fpb-info ol{margin:0;padding-left:20px;font-size:15px;line-height:1.55;color:var(--text2)}
-#fp-boka .fpb-info ol strong{font-weight:600;color:var(--kol)}
-#fp-boka .fpb-villkor{font-size:13px!important;color:var(--text3)!important;margin-top:4px!important}
-#fp-boka .fpb-boka svg{flex:none}
-#fp-boka .fpb-boka{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 24px;background:var(--kol);color:#fff!important;border-radius:12px;text-decoration:none;font-size:16px;font-weight:500}
-#fp-boka .fpb-ring{margin:-4px 0 0;text-align:center;font-size:14px;color:var(--text3)}
-#fp-boka .fpb-bokval{display:flex;flex-direction:column;gap:8px}
-#fp-boka .fpb-forfragan{padding:14px 16px;border:1px solid var(--kol);border-radius:12px;font-size:15px;line-height:1.5}
-#fp-boka .fpb-forfragan strong{display:block;font-weight:600;margin-bottom:4px}
-#fp-boka .fpb-forfragan p{margin:0!important;color:var(--text2)}
-#fp-boka .fpb-forfragan a{font-weight:600;white-space:nowrap}
-#fp-boka .fpb-knappnamn{margin:-2px 0 6px!important;font-size:13px!important;color:var(--text3)!important;text-align:center}
-#fp-boka .fpb-knappnamn strong{color:var(--kol)}
-#fp-boka .fpb-ring a{font-weight:600}
-/* Bottenarket på mobil */
-#fp-boka dialog.fpb-ark{margin:auto 0 0;padding:0;width:100%;max-width:100%;max-height:calc(100dvh - 40px);border:0;border-radius:20px 20px 0 0;background:#fff;color:var(--kol)}
-#fp-boka dialog.fpb-ark::backdrop{background:rgba(47,43,40,.45)}
-#fp-boka .fpb-arkinre{padding:10px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px}
-#fp-boka .fpb-handtag{align-self:center;width:40px;height:4px;border-radius:4px;background:#D6D2CB}
-#fp-boka .fpb-arktopp{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-#fp-boka .fpb-arktopp h2{margin:4px 0 0;font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:400;font-size:32px!important;line-height:1.05!important}
-#fp-boka .fpb-stang{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:22px;background:#F1EFEA;border:0;cursor:pointer}
+#fp-boka .fpb-trygg{margin-top:24px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#fp-boka .fpb-trygg div{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-size:13px;line-height:1.35;color:var(--text2)}
+#fp-boka .fpb-kliniker{margin-top:36px;padding-bottom:40px}
+#fp-boka .fpb-klinikgrid{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+#fp-boka .fpb-kortklinik{padding:18px;background:#fff;border:1px solid var(--linje);border-radius:14px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5;color:var(--text3)}
+#fp-boka .fpb-kortklinik strong{font-size:18px;font-weight:500;color:var(--kol)}
+#fp-boka .fpb-kortklinik a{font-weight:500}
+#fp-boka .fpb-kortklinik a.fpb-karta{margin-top:4px;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start;text-underline-offset:4px}
 @media (min-width:900px){
   #fp-boka .fpb-wrap{padding:56px 32px 8px}
-  #fp-boka .fpb-topp{display:flex;gap:56px;align-items:flex-start}
-  #fp-boka .fpb-vanster{flex:1 1 320px;min-width:0}
-  #fp-boka .fpb-hoger{flex:999 1 560px;min-width:0}
+  #fp-boka .fpb-topp{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:start}
   #fp-boka h1{font-size:56px!important;line-height:1!important}
-  #fp-boka .fpb-mobil{display:none}
-  #fp-boka .fpb-dator{display:inline}
-  #fp-boka p.fpb-dator{display:block}
-  #fp-boka .fpb-knapp{font-size:14px;padding:0 16px}
   #fp-boka .fpb-intro{font-size:17px;line-height:1.55}
-  #fp-boka .fpb-steg{display:none}
-  #fp-boka .fpb-klinikrubrik{display:block}
   #fp-boka .fpb-lista{margin-top:0}
-  #fp-boka .fpb-radknapp{padding:18px 20px;min-height:72px}
-  #fp-boka .fpb-radknapp .fpb-radtext{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}
-  #fp-boka .fpb-namn{font-size:18px;grid-column:1}
-  #fp-boka .fpb-kort{grid-column:1}
-  #fp-boka .fpb-pris{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;margin:0;white-space:nowrap}
+  #fp-boka .fpb-radknapp{padding:18px 20px;min-height:80px}
+  #fp-boka .fpb-radtext{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:2px}
+  #fp-boka .fpb-namn,#fp-boka .fpb-kort,#fp-boka .fpb-bara{grid-column:1}
+  #fp-boka .fpb-pris{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;margin:0}
   #fp-boka .fpb-pris strong{font-size:16px}
   #fp-boka .fpb-pris span{margin:0;font-size:13px}
-  #fp-boka .fpb-bara{grid-column:1}
   #fp-boka .fpb-pil{display:none}
-  #fp-boka .fpb-plus{display:block}
-  #fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-plus{visibility:hidden}
-  #fp-boka .fpb-rad.oppen{background:#fff}
-  #fp-boka .fpb-panel{padding:0 20px 22px}
-  #fp-boka .fpb-panel .fpb-info{flex-direction:row;flex-wrap:wrap;gap:24px;align-items:flex-end}
-  #fp-boka .fpb-panel .fpb-infotext{flex:1 1 320px;display:flex;flex-direction:column;gap:10px}
-  #fp-boka .fpb-panel .fpb-fakta,#fp-boka .fpb-panel .fpb-ring,#fp-boka .fpb-panel .fpb-steglista{display:none}
-  #fp-boka .fpb-panel .fpb-boka{flex:none;min-height:52px;font-size:15px;border-radius:10px}
-  #fp-boka .fpb-panel .fpb-bokval{flex:0 0 340px}
-  #fp-boka .fpb-panel .fpb-bokval .fpb-boka{justify-content:space-between;text-align:left;padding:10px 18px}
-  #fp-boka .fpb-panel .fpb-fakta{display:none}
-  #fp-boka .fpb-panel .fpb-regel{padding:10px 14px;border-radius:10px}
-  #fp-boka .fpb-panel .fpb-regel svg{display:none}
-  #fp-boka .fpb-osaker{margin-top:24px;padding:24px}
-  #fp-boka .fpb-veta{margin-top:40px}
-  #fp-boka .fpb-veta .fpb-vetagrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  #fp-boka .fpb-plus{display:flex}
+  #fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-plus{opacity:.55}
+  #fp-boka .fpb-panel{padding:0 20px 24px}
+  #fp-boka .fpb-faltgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
+  #fp-boka .fpb-bokval{flex-direction:row;flex-wrap:wrap}
+  #fp-boka .fpb-boka{min-height:52px;font-size:15px;border-radius:10px}
+  #fp-boka .fpb-situationer{margin-top:40px}
+  #fp-boka .fpb-sitknapp{padding:14px 20px}
+  #fp-boka .fpb-prata{margin-top:28px;padding:24px}
+  #fp-boka .fpb-mobil{display:none!important}
+  #fp-boka .fpb-veta{margin-top:56px}
+  #fp-boka .fpb-vetagrid{margin-top:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
   #fp-boka .fpb-veta details{padding:20px;background:#fff;border:1px solid var(--linje);border-radius:14px}
-  #fp-boka .fpb-veta summary{min-height:0;padding:0 0 6px;font-weight:600;cursor:default;pointer-events:none}
+  #fp-boka .fpb-veta summary{min-height:0;padding:0 0 8px;font-weight:600;cursor:default;pointer-events:none;line-height:1.3}
   #fp-boka .fpb-veta summary::after{display:none}
   #fp-boka .fpb-veta details p{margin:0;font-size:14px}
-  #fp-boka .fpb-trygg{max-width:640px}
-  #fp-boka .fpb-kliniker .fpb-klinikgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #fp-boka .fpb-trygg{display:none}
+  #fp-boka .fpb-kliniker{margin-top:48px}
+  #fp-boka .fpb-klinikgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+}
+@media (min-width:900px) and (max-width:1199px){
+  #fp-boka .fpb-vetagrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 
@@ -406,42 +443,43 @@ function innehall() {
     <div class="fpb-vanster">
       <p class="fpb-etikett">Boka tid</p>
       <h1>Vad vill du boka?</h1>
-      <p class="fpb-intro">Ingen remiss och inga väntetider. Välj klinik och tjänst och boka direkt i vårt bokningssystem. Är du osäker på vilken bokning som passar dig, ring eller mejla oss – vi hjälper dig att hitta rätt.</p>
-      <ol class="fpb-steg">
-        <li><strong>1</strong> Välj klinik</li>
-        <li><strong>2</strong> Välj tjänst</li>
-        <li><strong>3</strong> Välj tid</li>
-      </ol>
+      <p class="fpb-intro">Privat fertilitetsklinik i Stockholm och Göteborg. Ingen remiss, inga väntetider.</p>
       <div class="fpb-klinik">
-        <span class="fpb-klinikrubrik" id="fpb-klinikrubrik">Klinik</span>
-        <div class="fpb-seg" role="group" aria-label="Välj klinik">
+        <p class="fpb-etikett" id="fpb-klinikrubrik">Välj klinik</p>
+        <div class="fpb-seg" role="group" aria-labelledby="fpb-klinikrubrik">
           <button type="button" data-valj="sthlm" aria-pressed="true">Stockholm</button>
           <button type="button" data-valj="gbg" aria-pressed="false">Göteborg</button>
         </div>
-        <div class="fpb-plats">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-          <span data-visa="sthlm">${esc(k.sthlm.kort)}<br>${esc(k.sthlm.tider)}</span>
-          <span data-visa="gbg">${esc(k.gbg.kort)}<br>${esc(k.gbg.tider)}</span>
-        </div>
+        <p class="fpb-plats" data-visa="sthlm">${esc(k.sthlm.kort)}<br>${esc(k.sthlm.tider)}</p>
+        <p class="fpb-plats" data-visa="gbg">${esc(k.gbg.kort)}<br>${esc(k.gbg.tider)}</p>
+        <p class="fpb-gbgruta" data-visa="gbg">Ring ${TEL} eller <a href="#fpb-prata" data-till="prata">boka en telefonkonsultation</a>, så hittar vi en tid.</p>
+        <a class="fpb-situationslank" href="#fpb-situationer" data-till="situationer">Vet du inte vad du ska boka? Utgå från din situation</a>
       </div>
-      <div class="fpb-osaker fpb-osaker-dator" hidden></div>
+      <div class="fpb-prataplats"></div>
     </div>
 
     <div class="fpb-hoger">
       <div class="fpb-lista" aria-labelledby="fpb-listrubrik">
-        <h2 class="fpb-sm" id="fpb-listrubrik"><span class="fpb-mobilrubrik">Vanligaste bokningarna</span></h2>
+        <h2 class="fpb-sm" id="fpb-listrubrik">Våra tjänster</h2>
         <ul class="fpb-rader">${TJANSTER.map(rad).join("")}
         </ul>
         <a class="fpb-allalank" href="/pages/prislista">Se alla tjänster och priser</a>
       </div>
+
+      <div class="fpb-situationer" id="fpb-situationer" aria-labelledby="fpb-sitrubrik">
+        <h2 class="fpb-sm" id="fpb-sitrubrik">Osäker på vad du behöver?</h2>
+        <ul>
+          ${SITUATIONER.map((s) => `<li><button type="button" class="fpb-sitknapp" data-till="${s.till}"><span><strong>${esc(s.text)}</strong><small>${esc(s.leder)}</small></span>${pil}</button></li>`).join("\n          ")}
+        </ul>
+      </div>
+      <div class="fpb-mobilprata">${prataRuta()}</div>
     </div>
   </div>
 
-  <div class="fpb-osaker" aria-labelledby="fpb-osakerrubrik">
-    <h2 id="fpb-osakerrubrik">Osäker på vad du ska boka?</h2>
-    <p>Börja med en konsultation med barnmorska – ett första besök för att påbörja en utredning eller få kontakt med läkare. Du kan också ringa eller mejla oss, så hjälper vi dig att hitta rätt.</p>
-    ${OSAKER.map((o) => `<a class="fpb-knapp${o.fyllt ? " fyllt" : ""}" href="${esc(forsta(o.id, "sthlm"))}" data-tjanst="${o.id}" data-lank-sthlm="${esc(forsta(o.id, "sthlm"))}" data-lank-gbg="${esc(forsta(o.id, "gbg"))}"><span>${esc(o.namn)}</span><span>${esc(o.pris)}</span></a>`).join("\n    ")}
-    <p style="font-size:14px">Eller ring oss på <a href="tel:+46101903690" style="font-weight:600">010 190 36 90</a></p>
+  <!-- Du träffar oss (v2 punkt 7): byggd men dold tills foton och Fridas text finns. -->
+  <div class="fpb-traffa" hidden>
+    <h2>Du träffar oss</h2>
+    <p><strong>Marie</strong> har arbetat med fertilitet sedan 1989. Du träffar oss, inte ett callcenter.</p>
   </div>
 
   <div class="fpb-veta" aria-labelledby="fpb-vetarubrik">
@@ -452,110 +490,56 @@ function innehall() {
   </div>
 
   <div class="fpb-trygg">
-    <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Ingen remiss</div>
-    <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Inga väntetider</div>
-    <div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/></svg>Delbetala med Klarna</div>
+    <div>${IKON.bock}Ingen remiss</div>
+    <div>${IKON.klocka}Inga väntetider</div>
+    <div>${IKON.kort}Delbetala med Klarna</div>
   </div>
 
   <div class="fpb-kliniker" aria-labelledby="fpb-klinikerrubrik">
     <h2 class="fpb-sm" id="fpb-klinikerrubrik">Våra kliniker</h2>
     <div class="fpb-klinikgrid">
-      ${["sthlm", "gbg"].map((id) => `<div class="fpb-kortklinik"><strong>${esc(k[id].namn)}</strong><span>${esc(k[id].adress)}</span><span>${esc(k[id].tider)}</span>${k[id].extra ? `<span>${esc(k[id].extra)}</span>` : ""}<a href="${esc(k[id].karta)}" target="_blank" rel="noopener">Vägbeskrivning</a></div>`).join("\n      ")}
+      <div class="fpb-kortklinik"><strong>${esc(k.sthlm.namn)}</strong><span>${esc(k.sthlm.adress)}</span><span>${esc(k.sthlm.tider)}</span><span>${esc(k.sthlm.extra)}</span><a class="fpb-karta" href="${esc(k.sthlm.karta)}" target="_blank" rel="noopener">Vägbeskrivning</a></div>
+      <div class="fpb-kortklinik"><strong>${esc(k.gbg.namn)}</strong><span>${esc(k.gbg.adress)}</span><span>Tider efter förfrågan. Ring ${TEL} eller <a href="#fpb-prata" data-till="prata">boka en telefonkonsultation</a>.</span><a class="fpb-karta" href="${esc(k.gbg.karta)}" target="_blank" rel="noopener">Vägbeskrivning</a></div>
     </div>
-    <p class="fpb-betala">Ska du betala för ett besök du redan gjort? <a href="/collections/betala-pa-klinik">Betala här</a></p>
   </div>
 </div>
 
-<dialog class="fpb-ark" aria-labelledby="fpb-arkrubrik">
-  <div class="fpb-arkinre">
-    <div class="fpb-handtag" aria-hidden="true"></div>
-    <div class="fpb-arktopp">
-      <div><p class="fpb-etikett" id="fpb-arkplats"></p><h2 id="fpb-arkrubrik"></h2></div>
-      <button type="button" class="fpb-stang" aria-label="Stäng"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A3530" stroke-width="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </div>
-    <div class="fpb-arkinnehall"></div>
-  </div>
-</dialog>
-
-<script type="application/json" id="fpb-data">${JSON.stringify(data()).replace(/</g, "\\u003c")}</script>
 <script>
 (function(){
   var rot=document.getElementById('fp-boka'); if(!rot) return;
-  var D=JSON.parse(document.getElementById('fpb-data').textContent);
-  var ark=rot.querySelector('dialog.fpb-ark');
   var dator=window.matchMedia('(min-width: 900px)');
   function klinik(){return rot.getAttribute('data-klinik');}
-  function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function tel(s){return s.replace(/010.190.36.90/,'<a href="tel:+46101903690">010\u00a0190\u00a036\u00a090</a>');}
-  var kal='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B2E" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
-  var utpil='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
-  function info(id){
-    var t=D.tjanster[id], k=klinik(), K=D.klinik[k], v=t.bokning[k]||[], en=v.length===1;
-    var h='<div class="fpb-info"><div class="fpb-infotext">';
-    h+='<div class="fpb-fakta"><strong>'+e(t.pris)+'</strong><span>'+e(t.tid)+'</span><span>Delbetala med Klarna</span></div>';
-    h+='<div><h3>Det här ingår</h3><p>'+e(t.ingar[k]||t.ingar.sthlm)+'</p></div>';
-    [['boka','När du kan boka'],['svar','När svaren kommer'],['andrar','Vad som ändrar priset']].forEach(function(f){
-      if(t[f[0]]) h+='<div><h3>'+f[1]+'</h3><p>'+tel(e(t[f[0]]))+'</p></div>';
-    });
-    if(t.regel) h+='<div class="fpb-regel">'+kal+'<p><strong>Tänk på:</strong> '+e(t.regel)+'</p></div>';
-    h+='<div><div class="fpb-steglista"><h3>Så går bokningen till</h3><ol><li>Du kommer direkt till lediga tider i vår bokningskalender (patient.nu).</li>';
-    h+= en ? '<li>Välj en av de lediga tiderna.</li>' : '<li>Tryck på det du vill boka nedan och välj en av de lediga tiderna.</li>';
-    h+='<li>Fyll i dina uppgifter och bekräfta.</li></ol></div>';
-    h+='<p class="fpb-villkor">'+'Avbokning sker senast 24 timmar innan ditt bokade besöks starttid. Vid uteblivet besök debiteras en kostnad på 450 kr via faktura.</p></div>';
-    if(t.mer) h+='<p><a href="'+e(t.mer.href)+'">'+e(t.mer.text)+'</a></p>';
-    h+='</div><div class="fpb-bokval">';
-    v.forEach(function(o){
-      if(!o.url){ h+='<div class="fpb-forfragan"><strong>'+e(o.text)+'</strong><p>'+e(o.forfragan).replace(/010.190.36.90/,'<a href="tel:+46101903690">010\u00a0190\u00a036\u00a090</a>')+'</p></div>'; return; }
-      h+='<a class="fpb-boka" href="'+e(o.url)+'" target="_blank" rel="noopener" data-bokning="'+e(id)+'">'+(en?'Välj tid i '+e(K.namn):e(o.text))+' '+utpil+'</a>';
-    });
-    h+='</div><p class="fpb-ring">Frågor? Ring <a href="tel:+46101903690">010 190 36 90</a></p>';
-    return h+'</div>';
-  }
-  function stangPaneler(){
-    rot.querySelectorAll('.fpb-rad.oppen').forEach(function(r){r.classList.remove('oppen');var p=r.querySelector('.fpb-panel');p.hidden=true;p.innerHTML='';r.querySelector('.fpb-radknapp').setAttribute('aria-expanded','false');});
-  }
-  function oppnaArk(id){
-    var t=D.tjanster[id], K=D.klinik[klinik()];
-    ark.querySelector('#fpb-arkplats').textContent=(K.namn+', '+K.kort.split(',')[0]).toUpperCase();
-    ark.querySelector('#fpb-arkrubrik').textContent=t.namn;
-    ark.querySelector('.fpb-arkinnehall').innerHTML=info(id);
-    if(typeof ark.showModal==='function'){ark.showModal();}else{return false;}
-    return true;
+  function stang(rad){rad.querySelector('.fpb-panel').hidden=true;rad.querySelector('.fpb-radknapp').setAttribute('aria-expanded','false');}
+  function oppna(rad){rad.querySelector('.fpb-panel').hidden=false;rad.querySelector('.fpb-radknapp').setAttribute('aria-expanded','true');}
+  function till(mal){
+    if(mal==='situationer'){rot.querySelector('#fpb-situationer').scrollIntoView({behavior:'smooth',block:'start'});return;}
+    if(mal==='prata'){var p=rot.querySelector('#fpb-prata');p.scrollIntoView({behavior:'smooth',block:'start'});p.focus({preventScroll:true});return;}
+    var rad=rot.querySelector('#fpb-'+mal); if(!rad) return;
+    rot.querySelectorAll('.fpb-rad').forEach(function(r){if(r!==rad)stang(r);});
+    oppna(rad); rad.scrollIntoView({behavior:'smooth',block:'start'});
   }
   rot.addEventListener('click',function(ev){
     var val=ev.target.closest('[data-valj]');
-    if(val){var k=val.getAttribute('data-valj');rot.setAttribute('data-klinik',k);
-      rot.querySelectorAll('[data-valj]').forEach(function(b){b.setAttribute('aria-pressed',String(b===val));});
-      rot.querySelectorAll('[data-lank-sthlm]').forEach(function(a){var l=a.getAttribute('data-lank-'+k);if(l)a.setAttribute('href',l);});
-      rot.querySelectorAll('.fpb-rad.oppen').forEach(function(r){var id=r.querySelector('[data-tjanst]').getAttribute('data-tjanst');if(r.hasAttribute('data-bara-sthlm')&&k==='gbg'){stangPaneler();}else{r.querySelector('.fpb-panel').innerHTML=info(id);}});
-      return;}
-    if(ev.target.closest('.fpb-stang')){ark.close();return;}
-    var a=ev.target.closest('a[data-tjanst]');
-    if(!a) return;
-    var id=a.getAttribute('data-tjanst'), rad=a.closest('.fpb-rad');
-    if(rad&&rad.hasAttribute('data-bara-sthlm')&&klinik()==='gbg'){ev.preventDefault();return;}
-    if(dator.matches&&rad){
-      ev.preventDefault();
-      var var_oppen=rad.classList.contains('oppen'); stangPaneler();
-      if(!var_oppen){rad.classList.add('oppen');var p=rad.querySelector('.fpb-panel');p.innerHTML=info(id);p.hidden=false;a.setAttribute('aria-expanded','true');}
-      return;
-    }
-    if(oppnaArk(id)) ev.preventDefault();
+    if(val){rot.setAttribute('data-klinik',val.getAttribute('data-valj'));
+      rot.querySelectorAll('[data-valj]').forEach(function(b){b.setAttribute('aria-pressed',String(b===val));});return;}
+    var rk=ev.target.closest('.fpb-radknapp');
+    if(rk){var rad=rk.closest('.fpb-rad');if(rk.getAttribute('aria-expanded')==='true')stang(rad);else oppna(rad);return;}
+    var t=ev.target.closest('[data-till]');
+    if(t){ev.preventDefault();till(t.getAttribute('data-till'));return;}
+    /* Klickhändelse utan tjänst (brief v2 punkt 12): bara att en bokaknapp användes. */
+    if(ev.target.closest('[data-bokning]')){window.dataLayer=window.dataLayer||[];window.dataLayer.push({event:'booking_click'});}
   });
-  ark.addEventListener('click',function(ev){if(ev.target===ark) ark.close();});
-  /* Bra att veta: på dator syns allt, som i förslaget */
-  function vetaLage(){rot.querySelectorAll('.fpb-veta details').forEach(function(d,i){if(dator.matches)d.open=true;});}
-  vetaLage(); if(dator.addEventListener) dator.addEventListener('change',function(){vetaLage();if(!dator.matches)stangPaneler();else if(ark.open)ark.close();});
-  /* Osäker-rutan ligger i vänsterspalten på dator */
-  var osaker=rot.querySelector('.fpb-osaker:not(.fpb-osaker-dator)'), vanster=rot.querySelector('.fpb-vanster'), plats=rot.querySelector('.fpb-osaker-dator');
-  function flytta(){ if(dator.matches){ if(osaker.parentNode!==vanster) vanster.appendChild(osaker); } else { var wrap=rot.querySelector('.fpb-wrap'); var veta=rot.querySelector('.fpb-veta'); if(osaker.parentNode!==wrap) wrap.insertBefore(osaker,veta);} }
-  plats.remove(); flytta(); if(dator.addEventListener) dator.addEventListener('change',flytta);
-  /* Rubriken på listan heter "Välj tjänst" på dator */
-  var lr=rot.querySelector('.fpb-mobilrubrik'); function rubrik(){lr.textContent=dator.matches?'Välj tjänst':'Vanligaste bokningarna';} rubrik(); if(dator.addEventListener) dator.addEventListener('change',rubrik);
+  /* Grön ruta: vänsterspalten på dator, efter situationerna på mobil. */
+  var prata=rot.querySelector('#fpb-prata'), vplats=rot.querySelector('.fpb-prataplats'), mplats=rot.querySelector('.fpb-mobilprata');
+  function flytta(){var mal=dator.matches?vplats:mplats; if(prata.parentNode!==mal) mal.appendChild(prata);}
+  /* Bra att veta: allt synligt på dator. */
+  function veta(){if(dator.matches)rot.querySelectorAll('.fpb-veta details').forEach(function(d){d.open=true;});}
+  flytta(); veta();
+  if(dator.addEventListener) dator.addEventListener('change',function(){flytta();veta();});
 })();
 </script>
 <style>
-/* Boka här-knappen i sidhuvudet behövs inte på bokningssidan */
+/* Boka här-knappen i sidhuvudet behövs inte på bokningssidan (v2 punkt 1) */
 [data-book]{display:none!important}
 </style>
 </div>
@@ -577,6 +561,13 @@ function sattHuvud(h) {
 export async function byggBokasidan(utkatalog, skalfil = "pages/boka-tid.html") {
   const skal = await fs.readFile(path.join(utkatalog, skalfil), "utf8");
   let h = bytMitten(skal, innehall());
+  /* Chattbubblan visas inte på bokningssidan (Sophies brief v2, punkt 10):
+     den täckte pilarna och bokaknapparna. Sidan har telefon och
+     telefonkonsultation. Skripten tas bort, så chatten laddas inte alls. */
+  const fore = h.length;
+  h = h.replace(/\s*<script src="https:\/\/chatt\.varden\.se\/widget-embed\.js"[^>]*><\/script>/, "")
+       .replace(/\s*<script src="\/fp-chatt\.js"[^>]*><\/script>/, "");
+  if (/chatt\.varden\.se|fp-chatt\.js/.test(h)) throw new Error("bokningssidan: chattskripten finns kvar");
   h = sattHuvud(h);
   const fil = path.join(utkatalog, ADRESS.replace(/^\//, "") + ".html");
   await fs.writeFile(fil, h, "utf8");
