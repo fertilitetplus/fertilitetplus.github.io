@@ -120,6 +120,9 @@ const TJANSTER = [
     pris: "från 2 900 kr", tid: "30 min",
     ingar: "En utredning med konsultation, hormonprover, sköldkörtelprov och uppföljning av blodprov via telefon. Om ultraljud/läkarkonsultation rekommenderas i förlängningen tillkommer 1 900 kr.",
     regel: "Fertilitetsprover tas dag 2–4 i cykeln. Du får remiss vid besöket så att proverna kan tas när det är rätt tid i cykeln.",
+    boka: "Vilken dag som helst. Proverna tas på cykeldag 2–4.",
+    svar: "Efter cirka en vecka. Vi ringer dig på en tid som bokas vid första besöket, och du får svaret digitalt.",
+    andrar: "", // väntar på Marie
   },
   {
     id: "sperma", namn: "Spermaprov",
@@ -130,6 +133,9 @@ const TJANSTER = [
       gbg: "Spermaprovsanalys 2 200 kr: bestämning av antal och koncentration, klassificering av rörlighet och bedömning av spermiernas utseende. Spermaprov + oxidativ stress 3 800 kr: utökad analys där även mätning av oxidativ stress ingår.",
     },
     regel: "Avhållsamhet inför provet är 2–5 dagar. Provet lämnas på kliniken, eller medhavt hemifrån – då behöver det vara hos oss senast en timme efter provtagning.",
+    boka: "På alla utlagda tider.",
+    svar: "Spermaprov samma dag. DNA-fragmentering nästa arbetsdag.",
+    andrar: "Med oxidativ stress 3 800 kr (bara i Göteborg). Med DNA-fragmentering 7 900 kr (bara i Stockholm).",
   },
   {
     id: "immun", namn: "Immunologisk utredning",
@@ -137,6 +143,8 @@ const TJANSTER = [
     pris: "från 5 000 kr", tid: "30 min",
     ingar: "Konsultation på kliniken med immunologiska prover (bl.a. NK-celler), sköldkörtelprover och koagulationsprover, samt uppföljning av blodprov via telefon. Om ultraljud/läkarkonsultation rekommenderas i förlängningen tillkommer 1 900 kr.",
     regel: "Provtagning kan inte ske på fredagar, dag före röd dag eller på röd dag, på grund av bestämmelser från labbet.",
+    svar: "Efter cirka en vecka. Vi ringer dig på en tid som bokas vid första besöket, och du får svaret digitalt.",
+    andrar: "", // väntar på Marie
   },
   {
     id: "lakare", namn: "Läkarbesök med ultraljud",
@@ -144,6 +152,7 @@ const TJANSTER = [
     pris: "1 900 kr", tid: "30 min",
     ingar: "Ett fysiskt besök hos vår läkare där både läkarkonsultation och ultraljud ingår. Passar dig som vill ha en kontroll inför en graviditet (livmoder och äggstockar, planering inför t.ex. IVF) eller extra trygghet under graviditeten. Ingen remiss behövs.",
     regel: "",
+    boka: "När det passar dig, till exempel tidigt i cykeln, runt ägglossningen eller under graviditeten.",
   },
   {
     id: "utland", namn: "Konsultation vid utlandsbehandling",
@@ -151,6 +160,8 @@ const TJANSTER = [
     pris: "1 200 kr", tid: "30 min",
     ingar: "För dig som genomgår fertilitetsbehandling utomlands och vill göra undersökningar och provtagning i Sverige. Konsultation på kliniken eller via telefon där en barnmorska går igenom ditt protokoll och skriver blodprovsremisser, med uppföljning via telefon. Kostnad för blodprover eller ultraljud tillkommer.",
     regel: "",
+    boka: "När du har fått provprotokollet från din klinik.",
+    andrar: "Konsultationen kostar 1 200 kr. Prover och behandlingar som din klinik önskar tillkommer.",
     mer: { text: "Mer om IVF och utlandsbehandlingar", href: "/pages/provtagning-infor-behandling-utomlands" },
   },
   {
@@ -159,6 +170,8 @@ const TJANSTER = [
     pris: "6 500 kr", tid: "30 min",
     ingar: "Blodprovtagning, ultraljud utfört av läkare och uppföljning av testet via telefon.",
     regel: "",
+    boka: "Från graviditetsvecka 11.",
+    svar: "Efter cirka två veckor.",
   },
   {
     id: "dropp", namn: "Droppbehandling",
@@ -166,6 +179,7 @@ const TJANSTER = [
     pris: "från 850 kr", tid: "45–120 min",
     ingar: "Intralipid 1 600 kr (vardag) / 2 200 kr (helg), du behöver tåla ägg och soja. IVIG 2 500 kr, för dig som fått det utskrivet av läkare – du tar med ditt eget preparat. Multivitamindropp 900 kr. C-vitamindropp 850 kr. Alla dropp ges av barnmorska eller sjuksköterska.",
     regel: "",
+    boka: "Alla vardagar. Helgtider på förfrågan, ring oss på 010 190 36 90.",
   },
 ];
 
@@ -212,6 +226,7 @@ function data() {
       namn: t.rubrik || t.namn, pris: t.pris, tid: t.tid,
       ingar: { sthlm: ingarFor(t, "sthlm"), gbg: ingarFor(t, "gbg") },
       regel: t.regel || "", bokning: BOKNING[t.id], mer: t.mer || null,
+      boka: t.boka || "", svar: t.svar || "", andrar: t.andrar || "",
     };
   }
   return { tjanster: alla, klinik: KLINIK };
@@ -469,6 +484,7 @@ function innehall() {
   var dator=window.matchMedia('(min-width: 900px)');
   function klinik(){return rot.getAttribute('data-klinik');}
   function e(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function tel(s){return s.replace(/010.190.36.90/,'<a href="tel:+46101903690">010\u00a0190\u00a036\u00a090</a>');}
   var kal='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A4B2E" stroke-width="1.6" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
   var utpil='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
   function info(id){
@@ -476,6 +492,9 @@ function innehall() {
     var h='<div class="fpb-info"><div class="fpb-infotext">';
     h+='<div class="fpb-fakta"><strong>'+e(t.pris)+'</strong><span>'+e(t.tid)+'</span><span>Delbetala med Klarna</span></div>';
     h+='<div><h3>Det här ingår</h3><p>'+e(t.ingar[k]||t.ingar.sthlm)+'</p></div>';
+    [['boka','När du kan boka'],['svar','När svaren kommer'],['andrar','Vad som ändrar priset']].forEach(function(f){
+      if(t[f[0]]) h+='<div><h3>'+f[1]+'</h3><p>'+tel(e(t[f[0]]))+'</p></div>';
+    });
     if(t.regel) h+='<div class="fpb-regel">'+kal+'<p><strong>Tänk på:</strong> '+e(t.regel)+'</p></div>';
     h+='<div><div class="fpb-steglista"><h3>Så går bokningen till</h3><ol><li>Du kommer direkt till lediga tider i vår bokningskalender (patient.nu).</li>';
     h+= en ? '<li>Välj en av de lediga tiderna.</li>' : '<li>Tryck på det du vill boka nedan och välj en av de lediga tiderna.</li>';
