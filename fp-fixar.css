@@ -13,6 +13,7 @@
 /* Menyn viker ihop till hamburgare först när den faktiskt får plats. */
 @media (max-width: 1199px) {
   [data-desktop-nav] { display: none !important; }
+  [data-header-tel] { display: none !important; }
   [data-mobile-toggle] { display: flex !important; }
 }
 @media (min-width: 1200px) {
