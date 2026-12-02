@@ -118,6 +118,13 @@ if (!bokningar.length) {
   for (const b of bokningar) console.log(`   ${b.fil}  ${b.kalender}  ${b.fran} → ${b.till}`);
 }
 
+/* 3b. Priserna -------------------------------------------------------
+   Hårda mellanslag i varje pris, så att "3 800 kr" aldrig bryts över två
+   rader. Körs efter alla sidor är byggda. Testet "pris" kontrollerar. */
+const { hallIhopPriser } = await import(path.join(HÄR, "priser.mjs"));
+const priser = await hallIhopPriser(UT);
+console.log(`priser:              ${priser.reduce((s, r) => s + r.antal, 0)} textbitar i ${priser.length} filer fick hårda mellanslag`);
+
 /* 4. Kartan --------------------------------------------------------- */
 const karta = JSON.parse(await fs.readFile(path.join(HÄR, "..", "data", "url-karta.json"), "utf8"));
 const sm = await skrivSitemap(UT, karta);
