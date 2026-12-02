@@ -2,11 +2,11 @@
 export const LANKAR = {
  "FERT": "https://patient.nu/portal/public/calendar/44752d1b-7097-499b-8f1a-ee2eafa21127#step-1",
  "IMMUN": "https://patient.nu/portal/public/calendar/57662b62-9c62-44e2-9995-ca1cbb2793f6#step-1",
- "SKOLD": "https://patient.nu/portal/public/calendar/268b81a6-cc1f-4694-b2ee-feefea24b5a1#step-1",
+ "SKOLD": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10302#step-3",
  "KONS": "https://patient.nu/portal/public/calendar/3210099f-2fa3-492d-8d51-d9b4088e4118#step-1",
- "LAKARE": "https://patient.nu/portal/public/calendar/d7162ceb-033b-49f1-9930-00da8c210fd3#step-1",
+ "LAKARE": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10301#step-3",
  "SPERMA": "https://patient.nu/portal/public/calendar/690a767f-9a5c-40c3-bc44-036307741fb4#step-1",
- "NIPT": "https://patient.nu/portal/public/calendar/0bf464f8-e019-4766-ad1d-caa0f7baf613#step-1",
+ "NIPT": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10293#step-3",
  "UTLAND": "https://patient.nu/portal/public/calendar/dbd1fde4-26a3-47d1-8fd6-bd271e01e411#step-1",
  "DROPP": "https://patient.nu/portal/public/calendar/3eb5d1d9-153b-46bc-bc11-7e8c84fd6e0d#step-1"
 };
@@ -63,7 +63,7 @@ export const GRUPPER = [
   "plats": [
    "Stockholm"
   ],
-  "lank": "https://patient.nu/portal/public/calendar/268b81a6-cc1f-4694-b2ee-feefea24b5a1#step-1",
+  "lank": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10302#step-3",
   "info": "Skoldkortelproblematik.dc.html",
   "intro": "Här bokar du en sköldkörtelutredning – för dig som vill bli gravid och har misstänkt eller bekräftad sköldkörtelrubbning. Vi gör en grundlig utredning av din sköldkörtel med hjälp av blodprover.",
   "tjanster": [
@@ -126,7 +126,7 @@ export const GRUPPER = [
   "plats": [
    "Stockholm"
   ],
-  "lank": "https://patient.nu/portal/public/calendar/d7162ceb-033b-49f1-9930-00da8c210fd3#step-1",
+  "lank": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10301#step-3",
   "info": "Ultraljud-infor-graviditet.dc.html",
   "intro": "Här bokar du ett läkarbesök med ultraljud – inför eller under en graviditet. Ett fysiskt besök hos vår fertilitetsläkare, utan remiss.",
   "tjanster": [
@@ -184,7 +184,7 @@ export const GRUPPER = [
      "Ingår: konsultation, klassiskt spermaprov och två DNA-tester.",
      "SCD (Sperm Chromatin Dispersion) mäter den totala DNA-skadan, brott på en eller båda DNA-strängarna.",
      "SDFR (Sperm DNA Fragmentation Releasing) mäter brott på båda DNA-strängarna, de allvarligaste skadorna.",
-     "Resultatet bedöms tillsammans med spermaprovet.",
+     "Resultatet bedöms tillsammans med spermaprovet. Svaret kommer nästa arbetsdag.",
      "Avstå från utlösning 2 till 5 dagar före provet, inte längre."
     ]
    }
@@ -196,7 +196,7 @@ export const GRUPPER = [
   "plats": [
    "Stockholm"
   ],
-  "lank": "https://patient.nu/portal/public/calendar/0bf464f8-e019-4766-ad1d-caa0f7baf613#step-1",
+  "lank": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10293#step-3",
   "info": "Fostertest-NIPT.dc.html",
   "intro": "Här bokar du ett Harmony NIPT-fostertest, från graviditetsvecka 11. Testet görs via blodprov på den som är gravid och kompletteras med ett ultraljud.",
   "tjanster": [
@@ -263,7 +263,7 @@ export const GRUPPER = [
      "Stockholm"
     ],
     "tid": "60 min",
-    "text": "Samma behandling som ovan, men på helger. Du behöver tåla ägg och soja. Hittar du ingen ledig tid är du välkommen att mejla oss så hittar vi en tid."
+    "text": "Samma behandling som ovan, men på helger. Du behöver tåla ägg och soja. Helgtider för Intralipid öppnas på förfrågan. Ring oss på 010 190 36 90 under vardagar, så återkommer vi med en bekräftad tid."
    },
    {
     "namn": "Droppbehandling med IVIG (specialdropp)",
