@@ -596,7 +596,9 @@ for (const f of filer) {
     `<script src="/fp-samtycke.js"></script>`,
     GTM,
     `<script src="/fp-meny.js" defer></script>`,
-    `<script src="/fp-korg.js" defer></script>`,
+    /* fp-korg.js (antal i varukorgen) laddas inte sedan 2 december 2026:
+       varukorgen är borttagen ur sidhuvudet, och skriptet skulle annars
+       hitta betalknapparna (shop.fertilitetplus.se/cart/<variant>:1). */
     `<script src="https://chatt.varden.se/widget-embed.js" widget-id="fertilitetplus.se"></script>`,
     `<script src="/fp-chatt.js" defer></script>`,
     ...extra,
