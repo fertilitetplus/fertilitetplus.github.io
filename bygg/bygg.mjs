@@ -118,6 +118,14 @@ if (!bokningar.length) {
   for (const b of bokningar) console.log(`   ${b.fil}  ${b.kalender}  ${b.fran} → ${b.till}`);
 }
 
+/* 3a. Stadsknappar ---------------------------------------------------
+   Prislistan och tjänstesidorna: en knapp per stad, direkt till rätt
+   tidstyp i patient.nu (bygg/stadsknappar.mjs). Stoppar bygget om en
+   sida har fler eller färre bokningslänkar än listan väntar sig. */
+const { byggStadsknappar } = await import(path.join(HÄR, "stadsknappar.mjs"));
+const stader = await byggStadsknappar(UT);
+console.log(`stadsknappar:        ${stader.reduce((s, r) => s + r.antal, 0)} länkar på ${stader.length} sidor gick till gamla kalendrar och pekar nu på rätt tidstyp`);
+
 /* 3b. Priserna -------------------------------------------------------
    Hårda mellanslag i varje pris, så att "3 800 kr" aldrig bryts över två
    rader. Körs efter alla sidor är byggda. Testet "pris" kontrollerar. */
