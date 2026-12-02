@@ -4,7 +4,7 @@
  *
  *   node bygg/tester.mjs ut/
  *
- * De fem testerna finns för att de var och en har fångat ett riktigt fel
+ * Testerna finns för att de var och en har fångat ett riktigt fel
  * som annars hade nått en besökare. De är skrivna för att vara tråkiga:
  * varje test ställer en fråga som har ett rätt svar, och skriver ut vad
  * som är fel — inte hur mycket som är rätt.
@@ -14,6 +14,7 @@
  *   bannertest    Går cookiebannern att svara på?
  *   fonttest      Ritas sidan med rätt typsnitt?
  *   overflowtest  Scrollar något i sidled på mobil?
+ *   pristest      Kan ett pris brytas över två rader? ("3 800" / "kr")
  *
  * Bakgrunden till menytestet är värd att minnas: Claude Design ritar
  * undermenyerna först när någon pekar på dem, så i en sparad HTML-fil
@@ -27,6 +28,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import http from "node:http";
 import { chromium } from "playwright";
+import { brytbaraPriser } from "./priser.mjs";
 
 const UT = path.resolve(process.argv[2] ?? "ut");
 const PORT = 8240;
@@ -194,6 +196,19 @@ async function overflowtest(sidor, ctx) {
   await sida.close();
 }
 
+/* --- 6. Priserna ---------------------------------------------------
+   Ett pris får aldrig gå att bryta: varken mellan "3 800" och "kr" eller
+   mellan "3" och "800". Bygget sätter hårda mellanslag; det här testet
+   bevisar att inget slank förbi, även i texter som skript ritar upp
+   (bokningssidans JSON-ö). Beslut av Jonna 24 november 2026. */
+async function pristest(sidor) {
+  for (const f of sidor) {
+    const html = await fs.readFile(path.join(UT, f), "utf8");
+    const hittat = brytbaraPriser(html);
+    if (hittat.length) anmärk("pris", f, `${hittat.length} pris kan brytas, t.ex. "${hittat[0]}"`);
+  }
+}
+
 /* ------------------------------------------------------------------ */
 
 const alla = await filer(UT);
@@ -227,6 +242,7 @@ await bannertest(sidor);
 const medJs = await webbl.newContext({ viewport: { width: 1512, height: 900 } });
 await fonttest(sidor, medJs);
 await overflowtest(sidor, medJs);
+await pristest(alla);
 
 await webbl.close();
 server.close();
@@ -234,7 +250,7 @@ server.close();
 const grupper = {};
 for (const f of fel) (grupper[f.test] ??= []).push(f);
 
-for (const test of ["meny", "klick", "banner", "font", "overflow"]) {
+for (const test of ["meny", "klick", "banner", "font", "overflow", "pris"]) {
   const g = grupper[test] ?? [];
   console.log(`${test.padEnd(10)} ${g.length ? `${g.length} ANMÄRKNINGAR` : "ok"}`);
   for (const f of g.slice(0, 12)) console.log(`   ${f.sida}\n      ${f.vad}`);
@@ -242,5 +258,5 @@ for (const test of ["meny", "klick", "banner", "font", "overflow"]) {
 }
 
 console.log(fel.length ? `\n${fel.length} anmärkningar. Bygget ska inte publiceras så här.\n`
-                       : "\nAlla fem testerna gick igenom.\n");
+                       : "\nAlla sex testerna gick igenom.\n");
 process.exit(fel.length ? 1 : 0);
