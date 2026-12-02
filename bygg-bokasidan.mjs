@@ -69,7 +69,9 @@ export const BOKNING = {
   sperma:  { sthlm: [val(typ(STHLM, 10305), "Spermaprov, 2 200 kr"),
                      val(typ(STHLM, 12529), "Spermaprov + DNA-fragmentering, 7 900 kr")],
              gbg:   [val(typ(GBG, 10162), "Spermaprov, 2 200 kr"),
-                     val(typ(GBG, 12546), "Spermaprov + oxidativ stress, 3 800 kr")] },
+                     /* 12546 ger serverfel (500) sedan 2/12. Tills Linnea har en ny
+                        direktlänk: tidboken, där typen väljs i första steget. */
+                     val(`https://patient.nu/portal/public/calendar/${GBG}#step-1`, "Spermaprov + oxidativ stress, 3 800 kr")] },
   immun:   { sthlm: [val(typ(STHLM, 10311))], gbg: [val(typ(GBG, 10147))] },
   lakare:  { sthlm: [val(typ(STHLM, 10301))], gbg: null },
   utland:  { sthlm: [val(typ(STHLM, 10308))], gbg: [val(typ(GBG, 12376))] },
