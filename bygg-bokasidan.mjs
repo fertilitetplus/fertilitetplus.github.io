@@ -119,6 +119,17 @@ const KLINIK = {
    namnBoka = hur tjänsten heter i knappen "Boka … i Stockholm". */
 const TJANSTER = [
   {
+    id: "dropp", namn: "Droppbehandling", namnBoka: "dropp",
+    kort: "Intralipid, IVIG och vitaminer",
+    pris: "från 850 kr", tid: "45–120 min",
+    ingar: "Intralipid, IVIG (specialdropp), multivitamin eller C-vitamin.",
+    andrar: "Typ av dropp: C-vitamin 850 kr, multivitamin 900 kr, Intralipid 1 600 kr (helg 2 200 kr), IVIG 2 500 kr.",
+    svar: "Inga svar, det är en behandling.",
+    boka: "Alla vardagar. Helgtider på förfrågan, ring oss på 010 190 36 90.",
+    /* Sajtens egen text (prislistan). Inte i v2, men viktigt före behandling. */
+    tankPa: "För Intralipid behöver du tåla ägg och soja. IVIG är för dig som fått det utskrivet av läkare – du tar med ditt eget preparat.",
+  },
+  {
     id: "fert", namn: "Fertilitetsutredning", namnBoka: "fertilitetsutredning",
     kort: "Varför dröjer graviditeten?",
     pris: "från 2 900 kr", tid: "30 min",
@@ -174,17 +185,6 @@ const TJANSTER = [
     andrar: "Konsultationen kostar 1 200 kr. Prover och behandlingar som din klinik önskar tillkommer.",
     svar: "",
     boka: "När du har fått provprotokollet från din klinik.",
-  },
-  {
-    id: "dropp", namn: "Droppbehandling", namnBoka: "dropp",
-    kort: "Intralipid, IVIG och vitaminer",
-    pris: "från 850 kr", tid: "45–120 min",
-    ingar: "Intralipid, IVIG (specialdropp), multivitamin eller C-vitamin.",
-    andrar: "Typ av dropp: C-vitamin 850 kr, multivitamin 900 kr, Intralipid 1 600 kr (helg 2 200 kr), IVIG 2 500 kr.",
-    svar: "Inga svar, det är en behandling.",
-    boka: "Alla vardagar. Helgtider på förfrågan, ring oss på 010 190 36 90.",
-    /* Sajtens egen text (prislistan). Inte i v2, men viktigt före behandling. */
-    tankPa: "För Intralipid behöver du tåla ägg och soja. IVIG är för dig som fått det utskrivet av läkare – du tar med ditt eget preparat.",
   },
 ];
 
@@ -401,7 +401,7 @@ function innehall() {
 #fp-boka .fpb-kortklinik a{font-weight:500}
 #fp-boka .fpb-kortklinik a.fpb-karta{margin-top:4px;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start;text-underline-offset:4px}
 @media (min-width:900px){
-  #fp-boka .fpb-wrap{padding:56px 32px 8px}
+  #fp-boka .fpb-wrap{padding:32px 32px 8px}
   #fp-boka .fpb-topp{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:56px;align-items:start}
   #fp-boka h1{font-size:56px!important;line-height:1!important}
   #fp-boka .fpb-intro{font-size:17px;line-height:1.55}
@@ -421,7 +421,8 @@ function innehall() {
   #fp-boka .fpb-boka{min-height:52px;font-size:15px;border-radius:10px}
   #fp-boka .fpb-situationer{margin-top:40px}
   #fp-boka .fpb-sitknapp{padding:14px 20px}
-  #fp-boka .fpb-prata{margin-top:28px;padding:24px}
+  #fp-boka .fpb-prata{margin-top:20px;padding:20px 24px;gap:10px}
+  #fp-boka .fpb-prataplats + .fpb-klinik{margin-top:24px}
   #fp-boka .fpb-mobil{display:none!important}
   #fp-boka .fpb-veta{margin-top:56px}
   #fp-boka .fpb-vetagrid{margin-top:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
@@ -444,6 +445,8 @@ function innehall() {
       <p class="fpb-etikett">Boka tid</p>
       <h1>Vad vill du boka?</h1>
       <p class="fpb-intro">Privat fertilitetsklinik i Stockholm och Göteborg. Ingen remiss, inga väntetider.</p>
+      <!-- Gröna rutan direkt under introt på dator, så att hela rutan syns utan att skrolla (Jonna 3/12). -->
+      <div class="fpb-prataplats"></div>
       <div class="fpb-klinik">
         <p class="fpb-etikett" id="fpb-klinikrubrik">Välj klinik</p>
         <div class="fpb-seg" role="group" aria-labelledby="fpb-klinikrubrik">
@@ -455,7 +458,6 @@ function innehall() {
         <p class="fpb-gbgruta" data-visa="gbg">Ring ${TEL} eller <a href="#fpb-prata" data-till="prata">boka en telefonkonsultation</a>, så hittar vi en tid.</p>
         <a class="fpb-situationslank" href="#fpb-situationer" data-till="situationer">Vet du inte vad du ska boka? Utgå från din situation</a>
       </div>
-      <div class="fpb-prataplats"></div>
     </div>
 
     <div class="fpb-hoger">
