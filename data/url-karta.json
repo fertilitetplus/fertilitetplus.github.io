@@ -20,7 +20,6 @@
     "Barnlangtan-efter-40.dc.html": "/pages/fertilitet-efter-40",
     "Skaffa-barn-pa-egen-hand.dc.html": "/pages/skaffa-barn-sjalv",
     "Boka-tid.dc.html": "/pages/boka-tid",
-    "Produkter.dc.html": "/collections/all",
     "Betala-pa-klinik.dc.html": "/collections/betala-pa-klinik",
     "Integritetspolicy.dc.html": "/policies/privacy-policy"
   },
@@ -35,8 +34,9 @@
     "/pages/skoldkortelrubbningar": "/pages/autoimmuna-sjukdomar-och-graviditet",
     "/pages/lakarkonsultation-och-ultaljud-innan-graviditet": "/pages/lakarkonsultation-och-ultraljud-infor-graviditet",
     "/collections/frontpage": "/",
-    "/collections/vara-paket": "/collections/all",
-    "/collections/betala-pa-klinik-1": "/collections/betala-pa-klinik"
+    "/collections/vara-paket": "/pages/prislista",
+    "/collections/betala-pa-klinik-1": "/collections/betala-pa-klinik",
+    "/collections/all": "/pages/prislista"
   },
   "_utanfor": "Sidor som inte kommer fran Claude Design och inte ska byggas darifran.",
   "utanfor": {
@@ -48,5 +48,6 @@
     "ovrigt": [
       "/404.html"
     ]
-  }
+  },
+  "_produkter": "3 dec 2026: varuförsäljningen är borttagen från webben (Sophie 25/11, Jonna 3/12). /collections/all byggs inte längre utan omdirigerar till prislistan. Produkter.dc.html ligger kvar i designen men byggs inte."
 }

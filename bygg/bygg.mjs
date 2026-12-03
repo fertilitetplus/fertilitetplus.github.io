@@ -66,6 +66,19 @@ const STATISKT = [
   "fp-prislista.js", "fp-samtycke.js", "fp-fixar.css", "fp-typsnitt.css",
   "typsnitt", "material", "bilder",
   "blogs", "products",          // 16 + 16 sidor som ligger hos Shopify
+  /* Felsidan och de gamla adresserna som omdirigerar (url-karta.json,
+     "omdirigeringar"). De föll bort när bygget tog över 12 oktober och
+     lades tillbaka 3 december 2026. Filerna listas en och en: mapparna
+     pages/ och collections/ i repots rot innehåller också gamla byggda
+     sidor som inte får följa med. */
+  "404.html",
+  "pages/medarbetare.html",
+  "pages/skoldkortelrubbningar.html",
+  "pages/lakarkonsultation-och-ultaljud-innan-graviditet.html",
+  "collections/frontpage.html",
+  "collections/vara-paket.html",
+  "collections/betala-pa-klinik-1.html",
+  "collections/all.html",       // omdirigerar till prislistan sedan 3/12
 ];
 
 await fs.mkdir(UT, { recursive: true });

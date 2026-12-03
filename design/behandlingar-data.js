@@ -150,7 +150,7 @@ export const GRUPPER = [
   ],
   "lank": "https://patient.nu/portal/public/calendar/690a767f-9a5c-40c3-bc44-036307741fb4#step-1",
   "info": "Spermaprov.dc.html",
-  "intro": "Här bokar du ett spermaprov – en enkel och viktig del i en fertilitetsutredning. Provet lämnas på kliniken samma dag, eller medhavt hemifrån (då behöver det vara hos oss senast en timme efter provtagning). Uppföljning sker oftast samma dag eller dagen efter. Avhållsamhet inför provet är 2–5 dagar och därmed inte mer än 5 dagar. Välj det som passar dig.",
+  "intro": "Här bokar du ett spermaprov – en enkel och viktig del i en fertilitetsutredning. Provet lämnas på kliniken samma dag, eller medhavt hemifrån (då behöver det vara hos oss senast en timme efter provtagning). Svaret kommer samma dag. Avhållsamhet inför provet är 2–5 dagar och därmed inte mer än 5 dagar. Välj det som passar dig.",
   "tjanster": [
    {
     "namn": "Spermaprovsanalys",

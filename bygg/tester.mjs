@@ -236,9 +236,14 @@ const webbl = await chromium.launch();
 console.log(`\n${sidor.length} egna sidor i ${UT}`
   + (vidare.length ? `, plus ${vidare.length} vidarebefordringar till Shopify\n` : "\n"));
 
-await menytest(sidor, await webbl.newContext({ javaScriptEnabled: false }));
+/* Felsidan (404.html) är fristående med flit: logotyp, fyra vägar vidare
+   och telefonnumret, utan meny och cookiebanner. Den sätter inga cookies
+   och laddar inga skript. Den testas för klick, typsnitt och överflöd,
+   men inte för meny och banner. */
+const medMeny = sidor.filter((f) => f !== "404.html");
+await menytest(medMeny, await webbl.newContext({ javaScriptEnabled: false }));
 await klicktest(alla);                       // länkar kontrolleras överallt
-await bannertest(sidor);
+await bannertest(medMeny);
 const medJs = await webbl.newContext({ viewport: { width: 1512, height: 900 } });
 await fonttest(sidor, medJs);
 await overflowtest(sidor, medJs);
