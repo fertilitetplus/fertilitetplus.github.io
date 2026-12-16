@@ -28,6 +28,24 @@ const DOMÄN = "https://fertilitetplus.se";
 
 const karta = JSON.parse(fs.readFileSync(path.join(HÄR, "..", "data", "url-karta.json"), "utf8"));
 const ADRESSER = karta.sidor;
+/* Klinikkoden för Google (MedicalClinic), på startsidan och kontaktsidan.
+   Adresserna är desamma som i sidfoten och på bokningssidan (Sophie 16/12). */
+const KLINIKDATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#stockholm",
+      "name": "FertilitetPlus Stockholm", "url": "https://fertilitetplus.se/",
+      "telephone": "+46101903690",
+      "address": { "@type": "PostalAddress", "streetAddress": "Taptogatan 6",
+        "postalCode": "115 26", "addressLocality": "Stockholm", "addressCountry": "SE" },
+      "openingHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "09:00", "closes": "17:00" },
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "09:00", "closes": "16:00" } ] },
+    { "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#goteborg",
+      "name": "FertilitetPlus Göteborg", "url": "https://fertilitetplus.se/",
+      "telephone": "+46101903690",
+      "address": { "@type": "PostalAddress", "streetAddress": "Askims kyrkväg 46",
+        "postalCode": "436 42", "addressLocality": "Askim", "addressCountry": "SE" } } ] };
 const META = JSON.parse(fs.readFileSync(path.join(HÄR, "..", "data", "sidmeta.json"), "utf8")).sidor;
 
 /* Mätkoden. Villkoret på hostname gör att förhandsvisningar och lokala
@@ -602,6 +620,8 @@ for (const f of filer) {
     `<script src="https://chatt.varden.se/widget-embed.js" widget-id="fertilitetplus.se"></script>`,
     `<script src="/fp-chatt.js" defer></script>`,
     ...extra,
+    ...(adress === "/" || adress === "/pages/kontakt"
+      ? [`<script type="application/ld+json">${JSON.stringify(KLINIKDATA)}</script>`] : []),
     `<link rel="icon" href="/favicon.ico" sizes="any">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
