@@ -41,10 +41,8 @@ const T = {
   immun:       { sthlm: 10311, gbg: 10147 },
   sperma:      { sthlm: 10305, gbg: 10162 },
   spermaDna:   { sthlm: 12529 },
-  /* 12546 ger serverfel (500) i patient.nu sedan 2 december, fast typen
-     finns och har tider. Tills Linnea har en ny direktlänk: Göteborgs
-     tidbok, där "Spermaprov + oxidativ stress" väljs i första steget. */
-  spermaOx:    { gbg: 0 },
+  /* Ny direktlänk från Linnea 3/12 (12546 gav serverfel sedan 2/12). */
+  spermaOx:    { gbg: 12350 },
   bm:          { sthlm: 10300, gbg: 12375 },
   telefonBm:   { sthlm: 10306, gbg: 12371 },
   telefonLak:  { sthlm: 10307 },
