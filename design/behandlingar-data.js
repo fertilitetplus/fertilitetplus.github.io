@@ -169,6 +169,9 @@ export const GRUPPER = [
      "Göteborg"
     ],
     "tid": "30 min",
+    "etiketter": [
+     "Endast Göteborg"
+    ],
     "text": "Ett fullständigt spermaprov med konsultation samt analys av volym, rörelse och utseende – och dessutom analys av oxidativ stress, som kan påverka spermiekvaliteten även vid normala värden i ett vanligt prov. Referensvärden enligt WHO:s riktlinjer. Avhållsamhet 2–5 dagar (inte längre än 5)."
    },
    {
@@ -253,6 +256,8 @@ export const GRUPPER = [
      "Stockholm"
     ],
     "tid": "60 min",
+    "info": "Immunologisk-utredning.dc.html",
+    "infoText": "Läs mer om Intralipid",
     "text": "Intralipidbehandling i form av dropp, t.ex. vid upprepade missfall eller immunologiska orsaker. Du behöver tåla ägg och soja."
    },
    {
@@ -263,6 +268,8 @@ export const GRUPPER = [
      "Stockholm"
     ],
     "tid": "60 min",
+    "info": "Immunologisk-utredning.dc.html",
+    "infoText": "Läs mer om Intralipid",
     "text": "Samma behandling som ovan, men på helger. Du behöver tåla ägg och soja. Helgtider för Intralipid öppnas på förfrågan. Ring oss på 010 190 36 90 under vardagar, så återkommer vi med en bekräftad tid."
    },
    {
@@ -273,6 +280,8 @@ export const GRUPPER = [
      "Stockholm"
     ],
     "tid": "120 min",
+    "info": "Immunologisk-utredning.dc.html",
+    "infoText": "Läs mer om IVIG",
     "text": "Behandling med IVIG-dropp för dig som fått det utskrivet av läkare. Du tar med ditt eget preparat."
    },
    {
