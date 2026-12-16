@@ -94,11 +94,11 @@ const forsta = (id, k) => (BOKNING[id][k] ? BOKNING[id][k][0].url : null);
 const KLINIK = {
   sthlm: {
     namn: "Stockholm",
-    adress: "Värtavägen 30, 115 53 Stockholm",
-    kort: "Värtavägen 30, Stockholm",
+    adress: "Taptogatan 6, 115 26 Stockholm",
+    kort: "Taptogatan 6, Stockholm",
     tider: "Mån–tors 09:00–17:00, fre 09:00–16:00",
     extra: "Lunch 12:00–12:30. Lör–sön efter förfrågan.",
-    karta: "https://www.google.com/maps/search/?api=1&query=V%C3%A4rtav%C3%A4gen+30%2C+115+53+Stockholm",
+    karta: "https://www.google.com/maps/search/?api=1&query=Taptogatan+6%2C+115+26+Stockholm",
   },
   gbg: {
     namn: "Göteborg",
