@@ -149,7 +149,7 @@ export const SIDOR = {
     rubrikPraktiskt: "Praktiska detaljer",
     praktiskt: [
       ["Konsultation", "Via telefon eller på vår klinik i Stockholm, med barnmorska eller sjuksköterska."],
-      ["Ultraljud", "På vår klinik i Stockholm (Värtavägen 30), utfört av läkare."],
+      ["Ultraljud", "På vår klinik i Stockholm (Taptogatan 6), utfört av läkare."],
       ["Spermaprov", "Klassiskt eller utökat spermaprov för den manliga partnern, från 2 200 kr."],
       ["Intralipid", "Intralipid-dropp, 1 600 kr (vardag) / 2 200 kr (helg). Du behöver tåla ägg och soja."],
       ["Ingen remiss behövs", "Ingen remiss och inga väntetider – boka online när som helst."],
@@ -219,7 +219,7 @@ export const SIDOR = {
     rubrikPraktiskt: "Practical details",
     praktiskt: [
       ["Consultation", "By phone or at our clinic in Stockholm, with a midwife or nurse."],
-      ["Ultrasound", "At our clinic in Stockholm (Värtavägen 30), carried out by a doctor."],
+      ["Ultrasound", "At our clinic in Stockholm (Taptogatan 6), carried out by a doctor."],
       ["Sperm analysis", "Standard or extended sperm analysis for the male partner, from SEK 2,200."],
       ["Intralipid", "Intralipid infusion, SEK 1,600 (weekday) / SEK 2,200 (weekend). You need to tolerate egg and soy."],
       ["No referral needed", "No referral and no waiting times – book online anytime."],
