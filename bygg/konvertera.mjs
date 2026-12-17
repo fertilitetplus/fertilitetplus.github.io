@@ -44,6 +44,7 @@ const KLINIKDATA = {
     { "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#goteborg",
       "name": "FertilitetPlus Göteborg", "url": "https://fertilitetplus.se/",
       "telephone": "+46101903690",
+      "email": "gbg@fertilitetplus.se",
       "address": { "@type": "PostalAddress", "streetAddress": "Askims kyrkväg 46",
         "postalCode": "436 42", "addressLocality": "Askim", "addressCountry": "SE" } } ] };
 const META = JSON.parse(fs.readFileSync(path.join(HÄR, "..", "data", "sidmeta.json"), "utf8")).sidor;
