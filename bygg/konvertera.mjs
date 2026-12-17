@@ -19,6 +19,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { KLINIKER } from "./kliniker.mjs";
 
 const HÄR = path.dirname(new URL(import.meta.url).pathname);
 const EXPORT = path.resolve(process.argv[2] ?? "/home/claude/design3");
@@ -29,24 +30,10 @@ const DOMÄN = "https://fertilitetplus.se";
 const karta = JSON.parse(fs.readFileSync(path.join(HÄR, "..", "data", "url-karta.json"), "utf8"));
 const ADRESSER = karta.sidor;
 /* Klinikkoden för Google (MedicalClinic), på startsidan och kontaktsidan.
-   Adresserna är desamma som i sidfoten och på bokningssidan (Sophie 16/12). */
+   Ett block per synlig klinik i data/kliniker.json ("googleKlinikkod"). */
 const KLINIKDATA = {
   "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#stockholm",
-      "name": "FertilitetPlus Stockholm", "url": "https://fertilitetplus.se/",
-      "telephone": "+46101903690",
-      "address": { "@type": "PostalAddress", "streetAddress": "Taptogatan 6",
-        "postalCode": "115 26", "addressLocality": "Stockholm", "addressCountry": "SE" },
-      "openingHoursSpecification": [
-        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "09:00", "closes": "17:00" },
-        { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "09:00", "closes": "16:00" } ] },
-    { "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#goteborg",
-      "name": "FertilitetPlus Göteborg", "url": "https://fertilitetplus.se/",
-      "telephone": "+46101903690",
-      "email": "gbg@fertilitetplus.se",
-      "address": { "@type": "PostalAddress", "streetAddress": "Askims kyrkväg 46",
-        "postalCode": "436 42", "addressLocality": "Askim", "addressCountry": "SE" } } ] };
+  "@graph": KLINIKER.map((k) => k.googleKlinikkod) };
 const META = JSON.parse(fs.readFileSync(path.join(HÄR, "..", "data", "sidmeta.json"), "utf8")).sidor;
 
 /* Mätkoden. Villkoret på hostname gör att förhandsvisningar och lokala
@@ -291,7 +278,8 @@ async function kopplaPrislistan(sida) {
     await sida.waitForTimeout(60);
   }
 
-  return await sida.evaluate((paneler) => {
+  const namn = ["Alla", ...KLINIKER.map((k) => k.namn)];
+  return await sida.evaluate(({ paneler, namn }) => {
     const kort = [...document.querySelectorAll("article")];
     let lagda = 0;
 
@@ -319,8 +307,12 @@ async function kopplaPrislistan(sida) {
       a.setAttribute("data-tjanst", "");
       /* Orterna står som små etiketter överst i kortet. Filtret läser dem
          från attributet i stället för att gräva i texten vid varje klick. */
+      /* En etikett är en ort ("Göteborg") eller en "Endast"-märkning
+         ("Endast Göteborg"). Båda räknas som orten, annars försvinner en
+         tjänst med "Endast"-märkning när man filtrerar på just den orten. */
       const orter = [...a.querySelectorAll(":scope > div:first-child span")]
-        .map((s) => s.textContent.trim()).filter((t) => t && !t.includes(" "));
+        .map((s) => s.textContent.trim().replace(/^Endast\s+/, ""))
+        .filter((t) => namn.includes(t) && t !== "Alla");
       a.setAttribute("data-orter", [...new Set(orter)].join(" "));
     });
 
@@ -333,7 +325,7 @@ async function kopplaPrislistan(sida) {
     /* Filterknapparna känns igen på sin text, inte på sin ordning. */
     const nyckel = (s) => s.toLowerCase().replace(/å|ä/g, "a").replace(/ö/g, "o").replace(/[^a-z]/g, "");
     const filter = [...document.querySelectorAll("button")]
-      .filter((b) => ["Alla", "Stockholm", "Göteborg"].includes(b.textContent.trim()));
+      .filter((b) => namn.includes(b.textContent.trim()));
     filter.forEach((b, i) => {
       b.setAttribute("data-filter", nyckel(b.textContent.trim()));
       b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
@@ -346,7 +338,7 @@ async function kopplaPrislistan(sida) {
     if (räknare) räknare.setAttribute("data-antal", "");
 
     return { paneler: lagda, kort: kort.length, filter: filter.length, räknare: !!räknare };
-  }, paneler);
+  }, { paneler, namn });
 }
 
 /* ------------------------------------------------------------------ */

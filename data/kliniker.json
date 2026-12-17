@@ -1,0 +1,50 @@
+{
+  "_om": [
+    "Klinikerna, på ett ställe. Bygget läser filen för bokningssidan, stadsknapparna på tjänstesidorna, prislistans filter och klinikkoden för Google (MedicalClinic).",
+    "Ordningen här är ordningen på sajten.",
+    "En ny klinik läggs till som ett nytt block med \"synlig\": false. Den syns ingenstans förrän \"synlig\" sätts till true.",
+    "Se bygg/LAS-MIG.md, avsnittet Ny klinik, för allt annat som behöver göras samtidigt."
+  ],
+  "kliniker": [
+    {
+      "id": "sthlm",
+      "namn": "Stockholm",
+      "synlig": true,
+      "tidbok": "0379a26c-f48f-4891-b471-6cae888ed84f",
+      "adress": "Taptogatan 6, 115 26 Stockholm",
+      "kort": "Taptogatan 6, Stockholm",
+      "tider": "Mån–tors 09:00–17:00, fre 09:00–16:00",
+      "extra": "Lunch 12:00–12:30. Lör–sön efter förfrågan.",
+      "tiderPaForfragan": false,
+      "karta": "https://www.google.com/maps/search/?api=1&query=Taptogatan+6%2C+115+26+Stockholm",
+      "googleKlinikkod": {
+        "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#stockholm",
+        "name": "FertilitetPlus Stockholm", "url": "https://fertilitetplus.se/",
+        "telephone": "+46101903690",
+        "address": { "@type": "PostalAddress", "streetAddress": "Taptogatan 6",
+          "postalCode": "115 26", "addressLocality": "Stockholm", "addressCountry": "SE" },
+        "openingHoursSpecification": [
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "09:00", "closes": "17:00" },
+          { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "09:00", "closes": "16:00" } ] }
+    },
+    {
+      "id": "gbg",
+      "namn": "Göteborg",
+      "synlig": true,
+      "tidbok": "748d53eb-37d6-4359-9a49-2b2f62b73245",
+      "adress": "Askims kyrkväg 46, 436 42 Askim",
+      "kort": "Askims kyrkväg 46, Askim",
+      "tider": "Tider efter förfrågan",
+      "extra": "",
+      "tiderPaForfragan": true,
+      "karta": "https://www.google.com/maps/search/?api=1&query=Askims+kyrkv%C3%A4g+46%2C+436+42+Askim",
+      "googleKlinikkod": {
+        "@type": "MedicalClinic", "@id": "https://fertilitetplus.se/#goteborg",
+        "name": "FertilitetPlus Göteborg", "url": "https://fertilitetplus.se/",
+        "telephone": "+46101903690",
+        "email": "gbg@fertilitetplus.se",
+        "address": { "@type": "PostalAddress", "streetAddress": "Askims kyrkväg 46",
+          "postalCode": "436 42", "addressLocality": "Askim", "addressCountry": "SE" } }
+    }
+  ]
+}

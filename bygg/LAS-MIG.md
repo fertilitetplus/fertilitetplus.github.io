@@ -133,6 +133,55 @@ bredd.
 
 ---
 
+## Ny klinik
+
+Klinikerna står i `data/kliniker.json`. Bokningssidan, knapparna
+"Boka i …" på tjänstesidorna, prislistans filter och klinikkoden för
+Google (MedicalClinic) läser dem därifrån. Förberett 17 december 2026
+inför Sundsvall (Sophie 16/12, Magnus 16/12: främst dropp och
+provtagning till att börja med).
+
+**1. Lägg in kliniken dold.** Ett nytt block i `data/kliniker.json`
+med `"synlig": false`. Det syns ingenstans förrän `"synlig": true`.
+
+**2. Fyll i när uppgifterna finns** (alla krävs för att den ska få bli
+synlig, annars stoppar bygget): `tidbok` (patient.nu-tidbokens id),
+`adress`, `kort`, `tider`, `extra`, `tiderPaForfragan` (true visar
+rutan "Ring … eller boka en telefonkonsultation"), `karta` och
+`googleKlinikkod` (samma form som de andra; utan öppettider om de inte
+är fasta).
+
+**3. Bokningslänkarna, en per tjänst som finns där.** Nyckeln är
+klinikens id:
+- `BOKNING` i `bygg-bokasidan.mjs` (bokningssidan)
+- `T` i `bygg/stadsknappar.mjs` (knapparna på tjänstesidorna och prislistan)
+
+En tjänst utan nyckel för kliniken får etiketten "Finns bara i …" på
+bokningssidan automatiskt.
+
+**4. Prislistan (designen).** Lägg till ortnamnet i `KLINIKER` överst i
+`design/behandlingar-data.js` (samma ordning som i `data/kliniker.json`;
+bygget stoppar annars) och i `stader` på de tjänster som finns där.
+Ändra introtexten "Välj Stockholm eller Göteborg …" i
+`design/Prislista.dc.html`. Tjänster som bara finns på en klinik kan få
+`"etiketter": ["Endast …"]`.
+
+**5. Det som är skrivet för hand i designen.** Klinikkorten på
+kontaktsidan (`design/Kontakt.dc.html`), kolumnerna i sidfoten
+(`design/Sidfot.dc.html`) och texter som säger "Stockholm och
+Göteborg" (startsidan, Om FertilitetPlus, utlandssidorna). Sök på
+"Göteborg" i `design/` och i `bygg-utlandssid*.mjs`.
+
+**6. Utanför sajten.** Google Business Profile för kliniken, och
+patient.nu-tidboken.
+
+Provat med en påhittad tredje klinik (17/12): bokningssidan fick en
+tredje knapp och rätt "Finns bara i …", prislistan ett fjärde filter,
+tjänstesidorna "Boka i …" för den nya kliniken och klinikkoden ett
+tredje block.
+
+---
+
 ## Kvar att göra
 
 - Porträttlänken i designen (raden ovan).

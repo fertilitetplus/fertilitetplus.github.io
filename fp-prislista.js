@@ -1,13 +1,13 @@
 /* =====================================================================
    FertilitetPlus — prislistan
    ---------------------------------------------------------------------
-   Filtret Alla / Stockholm / Göteborg, och "Läs mer" per tjänst.
+   Filtret Alla / en knapp per klinik, och "Läs mer" per tjänst.
 
    I designen sköttes det av React. I den statiska sajten finns ingen
    React kvar, så det görs här i stället. Uppmärkningen läggs på vid
    bygget av bygg-prislista.mjs:
 
-     [data-filter="alla|stockholm|goteborg"]   filterknapparna
+     [data-filter="alla|stockholm|goteborg|…"] filterknapparna
      [data-aktiv]                              den valda knappen
      [data-antal]                              texten "16 tjänster"
      [data-grupp]                              en behandlingsgrupp
@@ -30,10 +30,11 @@
 
   /* --- Filtret ------------------------------------------------------- */
   if (knappar.length && kort.length) {
-    var ETIKETT = { alla: null, stockholm: "Stockholm", goteborg: "Göteborg" };
-
+    /* Orten är knappens text ("Göteborg"); "alla" visar allt. Så behöver
+       skriptet inte ändras när en klinik läggs till. */
     function filtrera(val) {
-      var ort = ETIKETT[val];
+      var knapp = knappar.filter(function (b) { return b.getAttribute("data-filter") === val; })[0];
+      var ort = val === "alla" || !knapp ? null : knapp.textContent.trim();
       var synliga = 0;
 
       kort.forEach(function (k) {
