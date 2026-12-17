@@ -27,15 +27,17 @@
 
 import fs from "node:fs/promises";
 import path from "node:path";
+import { KLINIKER } from "./kliniker.mjs";
 
-const STHLM = "0379a26c-f48f-4891-b471-6cae888ed84f";
-const GBG = "748d53eb-37d6-4359-9a49-2b2f62b73245";
+/* Tidböckerna (en per klinik) står i data/kliniker.json. */
 /* typ 0 = tidboken utan förvald tidstyp (#step-1), där patienten väljer själv. */
 const lank = (tidbok, typ) => typ
   ? `https://patient.nu/portal/public/calendar/${tidbok}/${typ}#step-3`
   : `https://patient.nu/portal/public/calendar/${tidbok}#step-1`;
 
-/* Tidstyper per tjänst (Linnea 24/11). */
+/* Tidstyper per tjänst och klinik (Linnea 24/11). Nyckeln är klinikens id
+   i data/kliniker.json. En ny klinik får en egen nyckel per tjänst den har;
+   den syns först när kliniken är "synlig". */
 const T = {
   fert:        { sthlm: 10292, gbg: 10168 },
   immun:       { sthlm: 10311, gbg: 10147 },
@@ -97,13 +99,15 @@ function stil(attr, extra) {
   return `${attr} style="${extra}"`;
 }
 
-function stadsknappar(attr, inre, t) {
+/* De synliga kliniker som har tjänsten, i sajtens ordning. */
+const klinikerFor = (t) => KLINIKER.filter((k) => t[k.id] !== undefined);
+
+function stadsknappar(attr, inre, kliniker, t) {
   const block = /display\s*:\s*block/.test(attr);
   const knapp = (url, text) =>
     `<a ${stil(attr, "flex:1 1 auto;text-align:center;white-space:nowrap;margin:0").trim()} href="${url}">${nyText(inre, text)}</a>`;
   return `<span class="fp-stader" style="display:${block ? "flex" : "inline-flex"};flex-wrap:wrap;gap:8px;max-width:100%;vertical-align:middle">`
-    + knapp(lank(STHLM, t.sthlm), "Boka i Stockholm")
-    + knapp(lank(GBG, t.gbg), "Boka i Göteborg")
+    + kliniker.map((k) => knapp(lank(k.tidbok, t[k.id]), `Boka i ${k.namn}`)).join("")
     + `</span>`;
 }
 
@@ -124,9 +128,10 @@ export async function byggStadsknappar(ut) {
         const a = attr.replace(/\s*\btarget="[^"]*"/, "").replace(/\s*\brel="[^"]*"/, "").trim();
         return `<a ${a} href="tel:+46101903690">${nyText(inre, "Ring 010 190 36 90")}</a>`;
       }
-      if (t.sthlm !== undefined && t.gbg !== undefined) return stadsknappar(attr, inre, t);
-      const url = t.sthlm !== undefined ? lank(STHLM, t.sthlm) : lank(GBG, t.gbg);
-      return `<a ${attr} href="${url}">${inre}</a>`;
+      const kliniker = klinikerFor(t);
+      if (!kliniker.length) throw new Error(`stadsknappar: ${fil} har en tjänst som ingen synlig klinik har`);
+      if (kliniker.length > 1) return stadsknappar(attr, inre, kliniker, t);
+      return `<a ${attr} href="${lank(kliniker[0].tidbok, t[kliniker[0].id])}">${inre}</a>`;
     });
     if (i !== lista.length) {
       throw new Error(`stadsknappar: ${fil} har ${i} länkar till gamla kalendrar, listan väntar sig ${lista.length}. Designen har ändrats – se över SIDOR i bygg/stadsknappar.mjs.`);
