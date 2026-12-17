@@ -30,6 +30,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { bytMitten } from "./bygg-utlandssidorna.mjs";
+import { KLINIKER, KLINIK, TIDBOK, uppraknat } from "./bygg/kliniker.mjs";
 
 const DOMAN = "https://fertilitetplus.se";
 export const ADRESS = "/pages/boka-tid";
@@ -45,15 +46,18 @@ const BESKRIVNING =
    till lediga tider. Varje länk är provad som ny besökare (utan kaka):
    rätt tidstyp väljs. bygg/bokningslankar.mjs låter #step-3 stå kvar på
    sådana länkar. */
-const STHLM = "0379a26c-f48f-4891-b471-6cae888ed84f";
-const GBG = "748d53eb-37d6-4359-9a49-2b2f62b73245";
+/* Tidböckerna och klinikernas uppgifter står i data/kliniker.json. */
+const STHLM = TIDBOK.sthlm;
+const GBG = TIDBOK.gbg;
 const typ = (tidbok, id) => `https://patient.nu/portal/public/calendar/${tidbok}/${id}#step-3`;
 
-/* BOKNING — per tjänst och stad en lista med bokningsval.
+/* BOKNING — per tjänst och klinik (id i data/kliniker.json) en lista med bokningsval.
      text – vad knappen på vår sida heter när det finns flera val
      url  – direktlänken till tidstypen
    Ett val ger knappen "Välj tid i Stockholm/Göteborg". Flera val ger en
-   knapp per val. null = tjänsten finns inte på den kliniken. */
+   knapp per val. null eller ingen nyckel = tjänsten finns inte på den
+   kliniken. En ny klinik får en egen nyckel här; den syns först när
+   kliniken är "synlig" i data/kliniker.json. */
 const hart = (s) => s.replace(/(\d) (\d)/g, "$1\u00a0$2").replace(/ kr\b/g, "\u00a0kr");
 const val = (url, text = "") => ({ text: hart(text), url });
 /* Intralipid på helg bokas inte i kalendern: tiderna öppnas på förfrågan.
@@ -91,25 +95,7 @@ const forsta = (id, k) => (BOKNING[id][k] ? BOKNING[id][k][0].url : null);
 /* Texterna är sajtens egna: Boka tid-sidan, prislistan och tjänstesidorna
    som de ligger live 24 november. */
 
-const KLINIK = {
-  sthlm: {
-    namn: "Stockholm",
-    adress: "Taptogatan 6, 115 26 Stockholm",
-    kort: "Taptogatan 6, Stockholm",
-    tider: "Mån–tors 09:00–17:00, fre 09:00–16:00",
-    extra: "Lunch 12:00–12:30. Lör–sön efter förfrågan.",
-    karta: "https://www.google.com/maps/search/?api=1&query=Taptogatan+6%2C+115+26+Stockholm",
-  },
-  gbg: {
-    namn: "Göteborg",
-    adress: "Askims kyrkväg 46, 436 42 Askim",
-    kort: "Askims kyrkväg 46, Askim",
-    /* Sophies brief v2, punkt 3 och 9 */
-    tider: "Tider efter förfrågan",
-    extra: "",
-    karta: "https://www.google.com/maps/search/?api=1&query=Askims+kyrkv%C3%A4g+46%2C+436+42+Askim",
-  },
-};
+/* KLINIK (namn, adress, tider, karta) kommer från data/kliniker.json. */
 
 /* --- Tjänsterna (Sophies v2, 25 november) ----------------------------
    Namn, kort beskrivning och "Vad som ingår" är v2:s. Fälten som stod
@@ -265,16 +251,24 @@ function falt(etikett, text) {
   return text ? `<div class="fpb-falt"><p class="fpb-faltrubrik">${etikett}</p><p>${telLank(text)}</p></div>` : "";
 }
 
+/* Var tjänsten finns. Finns den inte på alla kliniker får raden attributet
+   data-bara-<id>[-<id>…] och en etikett "Finns bara i …", som syns när
+   besökaren har valt en klinik där tjänsten saknas. */
+const finnsPa = (t) => KLINIKER.filter((k) => BOKNING[t.id][k.id]);
+const saknasPa = (t) => KLINIKER.filter((k) => !BOKNING[t.id][k.id]);
+const baraAttr = (t) => (saknasPa(t).length ? "data-bara-" + finnsPa(t).map((k) => k.id).join("-") : "");
+const baraText = (t) => "Finns bara i " + uppraknat(finnsPa(t).map((k) => k.namn));
+
 function rad(t) {
-  const baraSthlm = !BOKNING[t.id].gbg;
+  const bara = baraAttr(t);
   return `
-      <li class="fpb-rad" id="fpb-${t.id}"${baraSthlm ? " data-bara-sthlm" : ""}>
+      <li class="fpb-rad" id="fpb-${t.id}"${bara ? " " + bara : ""}>
         <button type="button" class="fpb-radknapp" aria-expanded="false" aria-controls="fpb-panel-${t.id}">
           <span class="fpb-radtext">
             <span class="fpb-namn">${esc(t.namn)}</span>
             <span class="fpb-kort">${esc(t.kort)}</span>
             <span class="fpb-pris"><strong>${esc(t.pris)}</strong> <span>${esc(t.tid)}</span></span>
-            ${baraSthlm ? '<span class="fpb-bara">Finns bara i Stockholm</span>' : ""}
+            ${bara ? `<span class="fpb-bara">${esc(baraText(t))}</span>` : ""}
           </span>
           <span class="fpb-ikon" aria-hidden="true"><span class="fpb-pil">${pil}</span><span class="fpb-plus"></span></span>
         </button>
@@ -286,8 +280,8 @@ function rad(t) {
             ${falt("När du kan boka", t.boka)}
           </div>
           ${t.tankPa ? `<p class="fpb-tankpa"><strong>Tänk på:</strong> ${esc(t.tankPa)}</p>` : ""}
-          ${bokknappar(t, "sthlm")}${bokknappar(t, "gbg")}
-          ${baraSthlm ? '<p class="fpb-baratext" data-visa="gbg">Finns bara i Stockholm.</p>' : ""}
+          ${KLINIKER.map((k) => bokknappar(t, k.id)).join("")}
+          ${saknasPa(t).map((k) => `<p class="fpb-baratext" data-visa="${k.id}">${esc(baraText(t))}.</p>`).join("")}
         </div>
       </li>`;
 }
@@ -297,7 +291,7 @@ function prataRuta() {
   <div class="fpb-prata" id="fpb-prata" tabindex="-1" aria-labelledby="fpb-pratarubrik">
     <h2 id="fpb-pratarubrik">Vill du prata med någon först?</h2>
     <p>Prata med en barnmorska. Hon går igenom din situation och hjälper dig vidare till rätt utredning.</p>
-    ${PRATA.map((o) => ["sthlm", "gbg"].map((k) => `<a class="fpb-knapp${o.fyllt ? " fyllt" : ""}" data-visa="${k}" href="${esc(forsta(o.id, k))}" target="_blank" rel="noopener" data-bokning><span>${esc(o.namn)}</span><span>${esc(o.pris)}</span></a>`).join("")).join("\n    ")}
+    ${PRATA.map((o) => KLINIKER.map((kl) => kl.id).map((k) => `<a class="fpb-knapp${o.fyllt ? " fyllt" : ""}" data-visa="${k}" href="${esc(forsta(o.id, k))}" target="_blank" rel="noopener" data-bokning><span>${esc(o.namn)}</span><span>${esc(o.pris)}</span></a>`).join("")).join("\n    ")}
     <p class="fpb-ringrad">Eller ring oss på ${TEL}</p>
   </div>`;
 }
@@ -308,10 +302,34 @@ const IKON = {
   kort: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#566B59" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16v10H4z"/><path d="M4 11h16"/></svg>',
 };
 
+/* CSS-regler som beror på vilka kliniker som finns. */
+function klinikCss() {
+  /* Visa bara det som hör till den valda kliniken. */
+  const visa = KLINIKER.flatMap((v) => KLINIKER.filter((a) => a !== v)
+    .map((a) => `#fp-boka[data-klinik="${v.id}"] [data-visa="${a.id}"]`)).join(",");
+  /* Tjänster som saknas på den valda kliniken: tonas ned, etiketten visas. */
+  const bara = [];
+  for (const t of TJANSTER) {
+    const attr = baraAttr(t);
+    if (!attr) continue;
+    for (const k of saknasPa(t)) bara.push(`#fp-boka[data-klinik="${k.id}"] [${attr}]`);
+  }
+  const unika = [...new Set(bara)];
+  return {
+    visa: `${visa}{display:none!important}`,
+    nedtonad: unika.map((s) => `${s} .fpb-radtext>span:not(.fpb-bara){opacity:.55}`).join("\n"),
+    etikett: unika.map((s) => `${s} .fpb-bara{display:inline-block}`).join("\n"),
+    plus: unika.map((s) => `  ${s} .fpb-plus{opacity:.55}`).join("\n"),
+  };
+}
+
+/* Rutan för kliniker utan fasta tider: ring eller boka telefonkonsultation. */
+const forfraganText = `Ring ${TEL} eller <a href="#fpb-prata" data-till="prata">boka en telefonkonsultation</a>`;
+
 function innehall() {
-  const k = KLINIK;
+  const css = klinikCss();
   return `
-<div id="fp-boka" data-klinik="sthlm">
+<div id="fp-boka" data-klinik="${KLINIKER[0].id}">
 <style>
 #fp-boka{--kol:#3A3530;--linne:#F8F6F2;--sten:#EBE7E1;--morksalvia:#566B59;--text2:#3E3934;--text3:#615B55;--linje:#E4E1DB;--gron:#E6ECE5;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--kol);background:var(--linne)}
 #fp-boka *{box-sizing:border-box}
@@ -322,14 +340,14 @@ function innehall() {
 #fp-boka h1{margin:10px 0 0;font-family:Cormorant,Georgia,serif;font-style:italic;font-weight:400;font-size:40px!important;line-height:1.05!important}
 #fp-boka .fpb-intro{margin:10px 0 0;font-size:16px;line-height:1.5;color:var(--text2);max-width:30em}
 #fp-boka .fpb-klinik{margin-top:22px;display:flex;flex-direction:column;gap:10px}
-#fp-boka .fpb-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:var(--sten);border-radius:12px}
+#fp-boka .fpb-seg{display:grid;grid-template-columns:repeat(${KLINIKER.length},minmax(0,1fr));gap:4px;padding:4px;background:var(--sten);border-radius:12px}
 #fp-boka .fpb-seg button{min-height:44px;border:0;border-radius:9px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;background:transparent;color:var(--text3)}
 #fp-boka .fpb-seg button[aria-pressed="true"]{background:#fff;color:var(--kol);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 #fp-boka .fpb-plats{margin:0;font-size:14px;line-height:1.5;color:var(--text3)}
 #fp-boka .fpb-gbgruta{margin:0;padding:12px 14px;background:#fff;border:1px solid var(--linje);border-radius:12px;font-size:14px;line-height:1.5;color:var(--text2)}
 #fp-boka .fpb-gbgruta a{font-weight:600}
 #fp-boka .fpb-situationslank{align-self:flex-start;font-size:15px;font-weight:500;line-height:1.35;text-underline-offset:4px;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
-#fp-boka[data-klinik="sthlm"] [data-visa="gbg"],#fp-boka[data-klinik="gbg"] [data-visa="sthlm"]{display:none!important}
+${css.visa}
 #fp-boka .fpb-lista{margin-top:20px}
 #fp-boka .fpb-lista h2.fpb-sm{padding-bottom:10px;border-bottom:1px solid var(--linje)}
 #fp-boka .fpb-rader{list-style:none;margin:0;padding:0}
@@ -343,8 +361,8 @@ function innehall() {
 #fp-boka .fpb-pris strong{font-weight:600}
 #fp-boka .fpb-pris span{color:var(--text3);margin-left:2px}
 #fp-boka .fpb-bara{display:none;align-self:flex-start;margin-top:6px;font-size:12px;font-weight:500;color:#566B59;background:var(--gron);padding:3px 8px;border-radius:99px}
-#fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-radtext>span:not(.fpb-bara){opacity:.55}
-#fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-bara{display:inline-block}
+${css.nedtonad}
+${css.etikett}
 #fp-boka .fpb-ikon{flex:none;display:flex;color:var(--kol)}
 #fp-boka .fpb-pil{display:flex;transition:transform .15s}
 #fp-boka [aria-expanded="true"] .fpb-pil{transform:rotate(90deg)}
@@ -413,7 +431,7 @@ function innehall() {
   #fp-boka .fpb-pris span{margin:0;font-size:13px}
   #fp-boka .fpb-pil{display:none}
   #fp-boka .fpb-plus{display:flex}
-  #fp-boka[data-klinik="gbg"] [data-bara-sthlm] .fpb-plus{opacity:.55}
+${css.plus}
   #fp-boka .fpb-panel{padding:0 20px 24px}
   #fp-boka .fpb-faltgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
   #fp-boka .fpb-bokval{flex-direction:row;flex-wrap:wrap}
@@ -443,18 +461,16 @@ function innehall() {
     <div class="fpb-vanster">
       <p class="fpb-etikett">Boka tid</p>
       <h1>Vad vill du boka?</h1>
-      <p class="fpb-intro">Privat fertilitetsklinik i Stockholm och Göteborg. Ingen remiss, inga väntetider.</p>
+      <p class="fpb-intro">Privat fertilitetsklinik i ${esc(uppraknat(KLINIKER.map((k) => k.namn)))}. Ingen remiss, inga väntetider.</p>
       <!-- Gröna rutan direkt under introt på dator, så att hela rutan syns utan att skrolla (Jonna 3/12). -->
       <div class="fpb-prataplats"></div>
       <div class="fpb-klinik">
         <p class="fpb-etikett" id="fpb-klinikrubrik">Välj klinik</p>
         <div class="fpb-seg" role="group" aria-labelledby="fpb-klinikrubrik">
-          <button type="button" data-valj="sthlm" aria-pressed="true">Stockholm</button>
-          <button type="button" data-valj="gbg" aria-pressed="false">Göteborg</button>
+${KLINIKER.map((k, i) => `          <button type="button" data-valj="${k.id}" aria-pressed="${i === 0}">${esc(k.namn)}</button>`).join("\n")}
         </div>
-        <p class="fpb-plats" data-visa="sthlm">${esc(k.sthlm.kort)}<br>${esc(k.sthlm.tider)}</p>
-        <p class="fpb-plats" data-visa="gbg">${esc(k.gbg.kort)}<br>${esc(k.gbg.tider)}</p>
-        <p class="fpb-gbgruta" data-visa="gbg">Ring ${TEL} eller <a href="#fpb-prata" data-till="prata">boka en telefonkonsultation</a>, så hittar vi en tid.</p>
+${KLINIKER.map((k) => `        <p class="fpb-plats" data-visa="${k.id}">${esc(k.kort)}<br>${esc(k.tider)}</p>`).join("\n")}
+${KLINIKER.filter((k) => k.tiderPaForfragan).map((k) => `        <p class="fpb-gbgruta" data-visa="${k.id}">${forfraganText}, så hittar vi en tid.</p>`).join("\n")}
         <a class="fpb-situationslank" href="#fpb-situationer" data-till="situationer">Vet du inte vad du ska boka? Utgå från din situation</a>
       </div>
     </div>
@@ -499,8 +515,9 @@ function innehall() {
   <div class="fpb-kliniker" aria-labelledby="fpb-klinikerrubrik">
     <h2 class="fpb-sm" id="fpb-klinikerrubrik">Våra kliniker</h2>
     <div class="fpb-klinikgrid">
-      <div class="fpb-kortklinik"><strong>${esc(k.sthlm.namn)}</strong><span>${esc(k.sthlm.adress)}</span><span>${esc(k.sthlm.tider)}</span><span>${esc(k.sthlm.extra)}</span><a class="fpb-karta" href="${esc(k.sthlm.karta)}" target="_blank" rel="noopener">Vägbeskrivning</a></div>
-      <div class="fpb-kortklinik"><strong>${esc(k.gbg.namn)}</strong><span>${esc(k.gbg.adress)}</span><span>Tider efter förfrågan. Ring ${TEL} eller <a href="#fpb-prata" data-till="prata">boka en telefonkonsultation</a>.</span><a class="fpb-karta" href="${esc(k.gbg.karta)}" target="_blank" rel="noopener">Vägbeskrivning</a></div>
+${KLINIKER.map((k) => `      <div class="fpb-kortklinik"><strong>${esc(k.namn)}</strong><span>${esc(k.adress)}</span>${k.tiderPaForfragan
+  ? `<span>${esc(k.tider)}. ${forfraganText}.</span>`
+  : `<span>${esc(k.tider)}</span><span>${esc(k.extra)}</span>`}<a class="fpb-karta" href="${esc(k.karta)}" target="_blank" rel="noopener">Vägbeskrivning</a></div>`).join("\n")}
     </div>
   </div>
 </div>
