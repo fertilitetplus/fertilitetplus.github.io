@@ -132,9 +132,9 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { data: null, filter: 'Alla', open: {} };
+  state = { data: null, kliniker: ['Stockholm', 'Göteborg'], filter: 'Alla', open: {} };
   componentDidMount() {
-    import('./behandlingar-data.js').then(m => this.setState({ data: m.GRUPPER }));
+    import('./behandlingar-data.js').then(m => this.setState({ data: m.GRUPPER, kliniker: m.KLINIKER || this.state.kliniker }));
   }
   split(text) {
     if (text.length <= 140) return { kort: text, mer: '' };
@@ -147,7 +147,7 @@ class Component extends DCLogic {
     return { kort: text, mer: '' };
   }
   renderVals() {
-    const { data, filter, open } = this.state;
+    const { data, kliniker, filter, open } = this.state;
     let count = 0;
     const groups = (data || []).map(g => {
       const tj = g.tjanster.filter(t => filter === 'Alla' || t.stader.includes(filter)).map((t, i) => {
@@ -165,7 +165,7 @@ class Component extends DCLogic {
       return { ...g, titelLower: g.titel.charAt(0).toLowerCase() + g.titel.slice(1), tjanster: tj };
     }).filter(g => g.tjanster.length);
     return {
-      filters: ['Alla', 'Stockholm', 'Göteborg'].map(l => ({ label: l, active: l === filter, inactive: l !== filter, select: () => this.setState({ filter: l }) })),
+      filters: ['Alla', ...kliniker].map(l => ({ label: l, active: l === filter, inactive: l !== filter, select: () => this.setState({ filter: l }) })),
       countLabel: data ? count + ' tjänster' : '',
       groups
     };
