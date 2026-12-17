@@ -10,6 +10,8 @@ export const LANKAR = {
  "UTLAND": "https://patient.nu/portal/public/calendar/dbd1fde4-26a3-47d1-8fd6-bd271e01e411#step-1",
  "DROPP": "https://patient.nu/portal/public/calendar/3eb5d1d9-153b-46bc-bc11-7e8c84fd6e0d#step-1"
 };
+// Klinikerna i prislistans filter, i den ordning de visas. Ska vara samma som de synliga i data/kliniker.json (bygget kontrollerar det).
+export const KLINIKER = ["Stockholm", "Göteborg"];
 export const GRUPPER = [
  {
   "id": "fert",
