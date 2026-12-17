@@ -61,7 +61,7 @@ console.log(`\ndesign  ${DESIGN}\nut      ${UT}\n`);
    senare publicera `design/`, och då hade hela designexporten legat
    öppen på fertilitetplus.se. */
 const STATISKT = [
-  "CNAME", "favicon.ico", "favicon.svg", "apple-touch-icon.png",
+  "CNAME", "favicon.ico", "favicon.svg", "favicon-192.png", "apple-touch-icon.png",
   "fp-chatt.js", "fp-korg.js", "fp-meny.js", "fp-omdomen.js",
   "fp-prislista.js", "fp-samtycke.js", "fp-fixar.css", "fp-typsnitt.css",
   "typsnitt", "material", "bilder",
