@@ -617,6 +617,9 @@ for (const f of filer) {
       ? [`<script type="application/ld+json">${JSON.stringify(KLINIKDATA)}</script>`] : []),
     `<link rel="icon" href="/favicon.ico" sizes="any">`,
     `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,
+    /* Stor ikon för Googles sökträffar: cirkeln går kant i kant, så att den
+       fyller Googles runda ram (17 dec). */
+    `<link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
   ].join("\n");
   html = html.replace("</head>", "\n" + head + "\n</head>");
