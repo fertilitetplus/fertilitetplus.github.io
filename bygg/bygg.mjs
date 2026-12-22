@@ -139,6 +139,15 @@ const { byggStadsknappar } = await import(path.join(HÄR, "stadsknappar.mjs"));
 const stader = await byggStadsknappar(UT);
 console.log(`stadsknappar:        ${stader.reduce((s, r) => s + r.antal, 0)} länkar på ${stader.length} sidor gick till gamla kalendrar och pekar nu på rätt tidstyp`);
 
+/* 3a2. Fertilitetsutredning -----------------------------------------
+   Sophies landningssida (dokument A, godkänd av Marie 18/12, klartecken
+   22/12). Mittpartiet byggs i bygg-fertilitetsutredning.mjs ur
+   data/fertilitetsutredning/ och ersätter designens sida. Körs efter
+   stadsknapparna (som räknar den gamla sidans länkar) och före priserna. */
+const { byggFertilitetsutredning } = await import(path.join(HÄR, "..", "bygg-fertilitetsutredning.mjs"));
+const fu = await byggFertilitetsutredning(UT);
+console.log(`fertilitetsutredning: ${fu.fil}${fu.missfallslank ? "" : " (länken till missfallssidan väntar på sidan)"}`);
+
 /* 3b. Priserna -------------------------------------------------------
    Hårda mellanslag i varje pris, så att "3 800 kr" aldrig bryts över två
    rader. Körs efter alla sidor är byggda. Testet "pris" kontrollerar. */
