@@ -107,7 +107,7 @@ class Component extends DCLogic {
       ['konsultation-pa-kliniken','Konsultation på kliniken',900,'Konsultation'],
       ['konsultation-pa-kliniken-infor-utlandsbehandling','Konsultation på kliniken inför utlandsbehandling',1200,'Konsultation'],
       ['skoldkortelutredning-i-fertil-alder','Sköldkörtelutredning i fertil ålder',3000,'Utredning'],
-      ['fostertest-harmony-nipt','Fostertest Harmony NIPT',6500,'Utredning']
+      ['fostertest-nipt','Fostertest NIPT',6500,'Utredning']
     ];
     const all = list.map(([h, name, price, type, img]) => ({
       handle: h, href: base + h, name, type, img: img || null, noImg: !img,

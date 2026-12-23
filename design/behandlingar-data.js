@@ -197,16 +197,16 @@ export const GRUPPER = [
  },
  {
   "id": "nipt",
-  "titel": "Fostertest Harmony NIPT",
+  "titel": "Fostertest NIPT",
   "plats": [
    "Stockholm"
   ],
   "lank": "https://patient.nu/portal/public/calendar/0379a26c-f48f-4891-b471-6cae888ed84f/10293#step-3",
   "info": "Fostertest-NIPT.dc.html",
-  "intro": "Här bokar du ett Harmony NIPT-fostertest, från graviditetsvecka 11. Testet görs via blodprov på den som är gravid och kompletteras med ett ultraljud.",
+  "intro": "Här bokar du ett fostertest NIPT, från graviditetsvecka 11. Testet görs via blodprov på den som är gravid och kompletteras med ett ultraljud.",
   "tjanster": [
    {
-    "namn": "Fostertest Harmony NIPT",
+    "namn": "Fostertest NIPT",
     "pris": "6 500 kr",
     "stader": [
      "Stockholm"
