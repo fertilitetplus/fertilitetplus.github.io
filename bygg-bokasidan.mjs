@@ -155,7 +155,7 @@ const TJANSTER = [
   },
   {
     id: "nipt", namn: "Fostertest NIPT", namnBoka: "NIPT",
-    kort: "Harmony NIPT",
+    kort: "Från graviditetsvecka 11",
     pris: "6 500 kr", tid: "30 min",
     ingar: "Blodprov som undersöker fostrets kromosomer.",
     andrar: "Fast pris.",
